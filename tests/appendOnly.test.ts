@@ -96,8 +96,12 @@ describe('the few tables that change state allow exactly one transition', () => 
     for (let i = 0; i < 6; i += 1) closeNext(f);
     await settleWeek(f.owner, '2026-11-22');
     assert.throws(
-      () => run(f.db, `UPDATE weeks SET checksum = 'x'`),
+      () => run(f.db, `UPDATE weeks SET status = 'reopened', checksum = 'x'`),
       /only the reopen fields can change/,
+    );
+    assert.throws(
+      () => run(f.db, `UPDATE weeks SET checksum = 'x'`),
+      /only a settled week can be reopened/,
     );
     assert.throws(() => run(f.db, 'DELETE FROM weeks'), /cannot be deleted/);
     await reopenWeek(f.owner, '2026-11-22', 'Correcting a day');
