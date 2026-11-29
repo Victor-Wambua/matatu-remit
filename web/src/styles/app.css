@@ -392,6 +392,8 @@ input[type='radio'] {
 }
 .check label {
   font-weight: 400;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 /* Checkboxes and radios are at least 24 px square (WCAG 2.2 target size); the label beside each is a larger target. */
 .check input {
@@ -399,6 +401,11 @@ input[type='radio'] {
   width: 1.5rem;
   height: 1.5rem;
   margin: 0;
+}
+input,
+select,
+textarea {
+  max-width: 100%;
 }
 fieldset {
   border: var(--rule-w) solid var(--rule-strong);
