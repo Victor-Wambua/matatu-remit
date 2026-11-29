@@ -2,6 +2,10 @@ coverage
 dist
 docs/evidence/*.json
 docs/measurements/*.json
+docs/measurements/CONTRAST.md
+docs/measurements/LICENCES.md
+docs/measurements/LIVE.md
+docs/measurements/lighthouse-*.md
 docs/screenshots
 package-lock.json
 playwright-report
