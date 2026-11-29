@@ -238,7 +238,7 @@ function vehicleBlock(v: SetupView, veh: SetupView['vehicles'][number]): HTMLEle
   section.append(
     h('h3', null, T.crewOn),
     dataTable({
-      caption: T.crewOnCaption,
+      caption: T.crewOnCaption(veh.plate),
       hideCaption: true,
       wide: true,
       empty: empty('Nobody is assigned.'),
@@ -254,7 +254,7 @@ function vehicleBlock(v: SetupView, veh: SetupView['vehicles'][number]): HTMLEle
         { label: T.colSince, cell: (a) => shortDay(a.startDate) },
         { label: T.colUntil, cell: (a) => (a.endDate ? shortDay(a.endDate) : '') },
         {
-          label: '',
+          label: T.colAction,
           cell: (a) =>
             a.endDate
               ? ''
@@ -294,7 +294,7 @@ function vehicleBlock(v: SetupView, veh: SetupView['vehicles'][number]): HTMLEle
       { class: 'table-alt' },
       h('summary', null, T.targetHistory),
       dataTable({
-        caption: T.targetHistoryCaption,
+        caption: T.targetHistoryCaption(veh.plate),
         hideCaption: true,
         rows: veh.targets,
         columns: [
@@ -683,7 +683,7 @@ function calendarTab(v: SetupView): HTMLElement {
           { label: T.holidayDate, rowHeader: true, cell: (r) => shortDay(r.date) },
           { label: T.holidayLabel, cell: (r) => r.label },
           {
-            label: '',
+            label: T.colAction,
             cell: (r) =>
               button(T.remove, {
                 small: true,

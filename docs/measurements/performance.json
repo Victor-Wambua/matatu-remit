@@ -1,60 +1,60 @@
 {
-  "measuredAt": "2026-11-29T09:34:26.367Z",
+  "measuredAt": "2026-11-29T09:49:54.919Z",
   "viewport": "390x844 @2x, mobile emulation",
   "bundle": {
-    "shellJsGzip": 91083,
-    "shellJsRaw": 288416,
+    "shellJsGzip": 91070,
+    "shellJsRaw": 288397,
     "cssGzip": 5187,
     "wasmGzip": 337237,
-    "htmlGzip": 944,
-    "firstLoadGzip": 435015,
-    "firstLoadWithoutWasmGzip": 97778
+    "htmlGzip": 943,
+    "firstLoadGzip": 435001,
+    "firstLoadWithoutWasmGzip": 97764
   },
   "results": {
     "unthrottled": {
-      "signInPaintedMs": 45,
-      "demoReadyMs": 225,
-      "signInToOverviewMs": 259,
+      "signInPaintedMs": 53,
+      "demoReadyMs": 239,
+      "signInToOverviewMs": 251,
       "screenChangeMs": [
         48,
-        70,
-        59,
-        57
+        65,
+        51,
+        66
       ],
       "vitals": {
-        "lcp": 52,
+        "lcp": 64,
         "cls": 0,
-        "inp": 32
+        "inp": 16
       },
       "marks": {
-        "remit:start": 29,
-        "remit:wasm-ready": 70,
-        "remit:data-ready": 189
+        "remit:start": 34,
+        "remit:wasm-ready": 81,
+        "remit:data-ready": 194
       },
-      "transferBytesFirstLoad": 433874
+      "transferBytesFirstLoad": 433861
     },
     "cpu4x-slow4g": {
-      "signInPaintedMs": 991,
-      "demoReadyMs": 3323,
-      "signInToOverviewMs": 265,
+      "signInPaintedMs": 979,
+      "demoReadyMs": 3301,
+      "signInToOverviewMs": 275,
       "screenChangeMs": [
-        79,
-        65,
-        58,
-        83
+        81,
+        61,
+        66,
+        81
       ],
       "vitals": {
-        "lcp": 884,
+        "lcp": 864,
         "cls": 0,
         "inp": 40
       },
       "marks": {
-        "remit:start": 825,
-        "remit:wasm-ready": 2629,
-        "remit:data-ready": 3041
+        "remit:start": 811,
+        "remit:wasm-ready": 2617,
+        "remit:data-ready": 3008
       },
-      "transferBytesFirstLoad": 433874
+      "transferBytesFirstLoad": 433861
     },
-    "offlineReloadWithSessionMs": 132
+    "offlineReloadWithSessionMs": 156
   }
 }
