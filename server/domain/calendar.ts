@@ -169,6 +169,19 @@ export function crewTargetOn(db: Db, crewId: number, date: string): number {
   return i < 0 ? 0 : (day.parts[i] ?? 0);
 }
 
+/** The vehicle a crew member works on that day (any role), or null if they were not on one. */
+export function vehicleOn(db: Db, crewId: number, date: string): number | null {
+  return (
+    get<{ vehicle_id: number }>(
+      db,
+      `SELECT vehicle_id FROM assignments WHERE crew_id = ? AND start_date <= ? AND COALESCE(end_date, '9999-12-31') >= ? ORDER BY id DESC`,
+      crewId,
+      date,
+      date,
+    )?.vehicle_id ?? null
+  );
+}
+
 /** The vehicle a crew member works on that day (any role), or the one they most recently worked on. */
 export function vehicleFor(db: Db, crewId: number, date: string): number | null {
   const on = get<{ vehicle_id: number }>(

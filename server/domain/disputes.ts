@@ -3,7 +3,7 @@ import { addDays, isDate, nairobiDate } from '../../shared/time.ts';
 import { all, get, insert, run, tx } from '../db/core.ts';
 import { conflict, forbidden, notFound, unprocessable } from '../lib/errors.ts';
 import { audit } from './audit.ts';
-import { crewPosition, firstOpenDate, vehicleFor } from './calendar.ts';
+import { crewPosition, firstOpenDate, vehicleFor, vehicleOn } from './calendar.ts';
 import type { Ctx } from './context.ts';
 import { requirePerm } from './guard.ts';
 import { moveCrew } from './journal.ts';
@@ -53,7 +53,7 @@ export function raiseDispute(ctx: Ctx, forDate: string, text: string): number {
     if (forDate > today) throw unprocessable('That day has not happened yet.', 'forDate');
     if (forDate < addDays(today, -DISPUTE_DAYS_BACK))
       throw unprocessable(`You can query a day up to ${DISPUTE_DAYS_BACK} days back.`, 'forDate');
-    const vehicleId = vehicleFor(ctx.db, crewId, forDate);
+    const vehicleId = vehicleOn(ctx.db, crewId, forDate);
     if (vehicleId === null) throw unprocessable('You were not on a vehicle that day.', 'forDate');
     if (
       get(

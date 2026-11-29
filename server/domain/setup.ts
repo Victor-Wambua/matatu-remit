@@ -424,9 +424,7 @@ export function setRules(ctx: Ctx, c: RuleChange): void {
   });
 }
 
-export function listAssignments(
-  ctx: Ctx,
-): {
+export function listAssignments(ctx: Ctx): {
   id: number;
   crewId: number;
   crewName: string;

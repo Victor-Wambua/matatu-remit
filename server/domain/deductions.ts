@@ -4,7 +4,7 @@ import { all, get, insert, run, tx } from '../db/core.ts';
 import type { Db } from '../db/core.ts';
 import { conflict, forbidden, notFound, unprocessable } from '../lib/errors.ts';
 import { audit } from './audit.ts';
-import { attributedCrew, firstOpenDate, vehicleFor } from './calendar.ts';
+import { attributedCrew, firstOpenDate, vehicleOn } from './calendar.ts';
 import type { Ctx } from './context.ts';
 import { requirePerm } from './guard.ts';
 import { moveCrew } from './journal.ts';
@@ -78,14 +78,8 @@ export function submitDeduction(ctx: Ctx, d: NewDeduction): number {
       );
     if (!(DEDUCTION_KINDS as readonly string[]).includes(d.kind))
       throw unprocessable('Choose fuel, repair, fine or parking.', 'kind');
-    const vehicleId = get<{ vehicle_id: number }>(
-      ctx.db,
-      `SELECT vehicle_id FROM assignments WHERE crew_id = ? AND start_date <= ? AND COALESCE(end_date, '9999-12-31') >= ?`,
-      crewId,
-      d.forDate,
-      d.forDate,
-    )?.vehicle_id;
-    if (vehicleId === undefined)
+    const vehicleId = vehicleOn(ctx.db, crewId, d.forDate);
+    if (vehicleId === null)
       throw unprocessable('You were not on a vehicle that day.', 'forDate');
     const chargedTo = attributedCrew(ctx.db, vehicleId, d.forDate);
     if (chargedTo === null)
@@ -232,7 +226,3 @@ export const pendingDeductionCount = (db: Db): number =>
       n: number;
     }
   ).n;
-
-/** The vehicle a crew member is on, for a form's default. */
-export const myVehicle = (db: Db, crewId: number, date: string): number | null =>
-  vehicleFor(db, crewId, date);

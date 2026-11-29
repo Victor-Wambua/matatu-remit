@@ -97,8 +97,8 @@ describe('closing a day', () => {
     );
     f.clock.set('2026-11-16', 21);
     assert.throws(
-      () => closeDay(f.owner),
-      (e) => (e instanceof HttpError && (e.code === 'already_closed') === false) || true,
+      () => closeDay(f.owner), // the next open day, 17 Nov, has not started
+      (e) => e instanceof HttpError && e.field === 'date',
     );
   });
 
