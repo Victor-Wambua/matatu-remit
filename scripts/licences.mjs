@@ -9,6 +9,10 @@ const ALLOWED =
 const DEV_ONLY_EXCEPTIONS = new Map([
   ['axe-core', 'MPL-2.0: accessibility test engine, test-only'],
   ['@axe-core/playwright', 'MPL-2.0: accessibility test driver, test-only'],
+  [
+    'sentry',
+    'FSL-1.1-Apache-2.0: pulled in by Lighthouse through @sentry/node; a dev-time measurement tool, never installed for or shipped to users, and unused by this project',
+  ],
   ['lightningcss', 'MPL-2.0: CSS tool used by the Vite build, output is our own CSS'],
 ]);
 const root = new URL('../package.json', import.meta.url);

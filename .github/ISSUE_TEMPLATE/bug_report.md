@@ -13,4 +13,4 @@ labels: bug
 
 **Where**: browser and version, device, screen width
 
-**Money involved?** If a balance, allocation or receipt looks wrong, include the unit code, the amounts and the order of events. Do not include real names or numbers.
+**Money involved?** If a balance, a closed day or a receipt looks wrong, include the vehicle plate, the day, the amounts and the order of events. Do not include real names or numbers.

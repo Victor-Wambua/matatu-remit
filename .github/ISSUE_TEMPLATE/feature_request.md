@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest something Kodi could do
+about: Suggest something Matatu Remit could do
 labels: enhancement
 ---
 
