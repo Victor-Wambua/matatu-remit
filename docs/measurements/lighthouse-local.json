@@ -1,0 +1,62 @@
+{
+  "url": "http://localhost:4317/",
+  "measuredAt": "2026-11-29T09:34:59.310Z",
+  "runs": [
+    {
+      "run": 1,
+      "performance": 89,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 753,
+      "cls": 0,
+      "tbtMs": 145,
+      "transferBytes": 437708,
+      "auditsBelow90": [
+        "speed-index (0.03)",
+        "max-potential-fid (0.6)",
+        "valid-source-maps (0)",
+        "unused-javascript (0.5)",
+        "lcp-breakdown-insight (0)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0)"
+      ]
+    },
+    {
+      "run": 2,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1382,
+      "cls": 0,
+      "tbtMs": 12,
+      "transferBytes": 437708,
+      "auditsBelow90": [
+        "mainthread-work-breakdown (0.5)",
+        "bootup-time (0.5)",
+        "valid-source-maps (0)",
+        "unused-javascript (0)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0)"
+      ]
+    },
+    {
+      "run": 3,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1505,
+      "cls": 0,
+      "tbtMs": 13,
+      "transferBytes": 437708,
+      "auditsBelow90": [
+        "valid-source-maps (0)",
+        "unused-javascript (0)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+found 0 vulnerabilities
+npm audit --audit-level=moderate run on 2026-11-29

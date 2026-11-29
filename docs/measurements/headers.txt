@@ -1,0 +1,11 @@
+Response headers of the app on POST /api/auth/login (the server code, run in tests):
+cache-control: no-store
+content-security-policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+content-type: application/json
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+referrer-policy: no-referrer
+set-cookie: remit_sid=<token>; Max-Age=43200; Path=/; HttpOnly; Secure; SameSite=Strict
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-request-id: 3edb360cea45

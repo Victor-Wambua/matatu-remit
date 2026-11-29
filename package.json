@@ -50,7 +50,9 @@
     "check": "npm run lint && npm run typecheck && npm test",
     "contrast": "node scripts/contrast.mjs",
     "budget": "node scripts/budget.mjs",
-    "icons": "node scripts/make-images.mjs"
+    "icons": "node scripts/make-images.mjs",
+    "headers": "node --import tsx scripts/headers.ts > docs/measurements/headers.txt",
+    "api-doc": "node --import tsx scripts/api-doc.ts"
   },
   "dependencies": {
     "hono": "^4.13.23",

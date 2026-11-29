@@ -1,7 +1,8 @@
-dist
 coverage
+dist
+docs/evidence/*.json
+docs/measurements/*.json
+docs/screenshots
+package-lock.json
 playwright-report
 test-results
-package-lock.json
-docs/screenshots
-docs/evidence/*.json

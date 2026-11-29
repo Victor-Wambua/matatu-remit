@@ -19,11 +19,11 @@ costs the relationship.
 
 ## Users and context
 
-| Persona | Device and connectivity | Situation | Needs |
-|---|---|---|---|
-| **Owner**, 1 to 20 vehicles | Own phone, mobile data, away from the vehicles | Morning, over tea | Which vehicles are short today, in numbers. A weekly statement both sides accept. |
-| **Driver or conductor** | Cheap Android, patchy data, often a shared or low-battery phone, bright sunlight | End of a long shift, one hand on the phone | What do I owe today. Pay in a few taps. Get a receipt. Record the fuel I paid for. |
-| **Fleet manager or accountant** (larger owners) | Laptop or tablet, office | Reconciling the week | Close the day, approve deductions, settle the week, find the exceptions. |
+| Persona                                         | Device and connectivity                                                          | Situation                                  | Needs                                                                              |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| **Owner**, 1 to 20 vehicles                     | Own phone, mobile data, away from the vehicles                                   | Morning, over tea                          | Which vehicles are short today, in numbers. A weekly statement both sides accept.  |
+| **Driver or conductor**                         | Cheap Android, patchy data, often a shared or low-battery phone, bright sunlight | End of a long shift, one hand on the phone | What do I owe today. Pay in a few taps. Get a receipt. Record the fuel I paid for. |
+| **Fleet manager or accountant** (larger owners) | Laptop or tablet, office                                                         | Reconciling the week                       | Close the day, approve deductions, settle the week, find the exceptions.           |
 
 Kenyan context this design assumes: M-Pesa is how money moves; a prompt (STK push) goes to the crew's own phone; the
 network drops at the stage and at the roadside; phones are shared; power is not guaranteed; many crews read English
@@ -43,20 +43,20 @@ Each has a happy path and the failures designed for. Step counts are in [UX-REVI
 
 1. **Set up** (owner). Vehicles, crews, assignments with a share of the target (a shift split), a target with an
    effective date, off weekdays, public holidays, garage spells, a carry rule, the cut-off time and a settlement day.
-   *Fails:* a target dated in the past is refused; a shift split above 100 % is refused.
+   _Fails:_ a target dated in the past is refused; a shift split above 100 % is refused.
 2. **Daily remittance by prompt** (crew). See today's target, what was paid, what is owed; enter an amount and a
    phone; a prompt arrives; the page says "confirming", then "paid"; a receipt appears. Part payments are allowed.
-   *Fails:* double tap on Pay, reload mid-payment, prompt cancelled, wrong PIN, no answer, success reported twice,
+   _Fails:_ double tap on Pay, reload mid-payment, prompt cancelled, wrong PIN, no answer, success reported twice,
    success that M-Pesa does not confirm, success after the day closed.
 3. **Daily close** (owner or manager). Each crew's expected target is compared with remitted plus approved
    deductions; the difference becomes a shortfall (carried by the rule) or a surplus (a visible credit).
-   *Fails:* closing before the cut-off asks for confirmation and is audited; days close in order, never twice.
+   _Fails:_ closing before the cut-off asks for confirmation and is audited; days close in order, never twice.
 4. **Deductions** (crew submits, owner or manager decides). Fuel, repair, fine, parking: amount, reason, a slip
    number, a photo placeholder (the demo stores no photos). Approved deductions reduce what the crew owes that day.
-   *Fails:* rejected after the day closed changes nothing in the closed day; approved after close becomes an
+   _Fails:_ rejected after the day closed changes nothing in the closed day; approved after close becomes an
    adjustment on the next open day.
 5. **Off days and breakdowns** (owner). A garage spell removes the target for a date range. A breakdown at noon
-   reduces one day's target, with a reason. *Fails:* neither can touch a closed day.
+   reduces one day's target, with a reason. _Fails:_ neither can touch a closed day.
 6. **Weekly settlement** (owner or manager, both sides read it). Per vehicle and per crew: targets, remitted,
    deductions, waived, carried. Printable. Settling freezes the week; reopening is owner-only, with a reason, audited.
 7. **Owner dashboard.** Today per vehicle (remitted against target, shortfall as a number), the missing list at the
@@ -89,15 +89,15 @@ an "all settled" state at the end of the week.
 
 ## Assumptions and risks (all unvalidated)
 
-| # | Assumption | How I would validate it with real users |
-|---|---|---|
-| A1 | Owners are willing to enter vehicles and targets once. | Set up three real fleets on paper first; time it. |
-| A2 | Crews will pay by prompt at day's end rather than pay cash. | Two weeks of one fleet; count prompts against cash. |
-| A3 | A daily close (not weekly) is the right unit for arguments to stop. | Count disputes per week before and after. |
-| A4 | A carry rule per owner (full, capped, forgiven) covers real agreements. | Ask ten owners how they treat a short day; look for a rule this cannot express. |
-| A5 | A crew's own phone receives the prompt. Shared phones will pay from a number that is not the crew's. | Interview crews; the app does not require the paying number to match. |
-| A6 | Conductors rarely carry money responsibility. | Ask. The model lets a conductor record deductions but not owe a target. |
-| A7 | Kiswahili is wanted. | Ask. All copy is in one strings module so it can be added. |
+| #   | Assumption                                                                                           | How I would validate it with real users                                         |
+| --- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| A1  | Owners are willing to enter vehicles and targets once.                                               | Set up three real fleets on paper first; time it.                               |
+| A2  | Crews will pay by prompt at day's end rather than pay cash.                                          | Two weeks of one fleet; count prompts against cash.                             |
+| A3  | A daily close (not weekly) is the right unit for arguments to stop.                                  | Count disputes per week before and after.                                       |
+| A4  | A carry rule per owner (full, capped, forgiven) covers real agreements.                              | Ask ten owners how they treat a short day; look for a rule this cannot express. |
+| A5  | A crew's own phone receives the prompt. Shared phones will pay from a number that is not the crew's. | Interview crews; the app does not require the paying number to match.           |
+| A6  | Conductors rarely carry money responsibility.                                                        | Ask. The model lets a conductor record deductions but not owe a target.         |
+| A7  | Kiswahili is wanted.                                                                                 | Ask. All copy is in one strings module so it can be added.                      |
 
 Risks: a crew feels watched (mitigated by showing the same numbers to both sides and collecting no location); an
 owner uses the waiver to pressure a crew (audited, owner-only, reason required); a lost phone (inactivity lock,
