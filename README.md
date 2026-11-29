@@ -111,7 +111,7 @@ What is real: the Hono server code, the SQL, the ledger, idempotency, the checks
 
 ## Limits and non-goals
 
-No GPS, telematics, NTSA or SACCO integration, and no location data. No payroll, wages or employment-law advice. No real SMS (reminders are drafts to copy). Owner and crew run in one browser because this is a static demo. First load is 435 KB gzip because SQLite's WebAssembly file is 337 KB of it ([measurements](docs/ACCEPTANCE.md)); the shell JavaScript is 91 KB gzip. Kiswahili is prepared (all copy is in `web/src/strings.ts`) but not translated.
+No GPS, telematics, NTSA or SACCO integration, and no location data. No payroll, wages or employment-law advice. No real SMS (reminders are drafts to copy). Owner and crew run in one browser because this is a static demo. The sign-in screen loads 98 KB gzip; the SQLite WebAssembly engine (337 KB gzip) is fetched when the sign-in form is first touched, so a working app is 435 KB in total, over the 300 KB figure ([acceptance F1](docs/ACCEPTANCE.md)). The shell JavaScript is 91 KB gzip. Kiswahili is prepared (all copy is in `web/src/strings.ts`) but not translated.
 
 ## Roadmap
 

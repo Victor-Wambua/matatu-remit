@@ -3,6 +3,19 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The demo banner is one line with a Details disclosure (full statement, Try this, Reset demo, Source).
+- The SQLite WebAssembly engine is fetched when the sign-in form is first touched instead of on first load; the service worker caches it when first used. The sign-in screen is 98 KB gzip.
+
+### Fixed
+
+- Figures and table headings no longer break across lines in compact tables at 320 and 390 px; a spec guards it.
+- The pay page shows the balance after a payment instead of the amount owed before it.
+- The sign-in "Ready." status is for screen readers only.
+
 ## [0.1.0] - 2026-11-29
 
 First release: a working demo and the server code behind it.

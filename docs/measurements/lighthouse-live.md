@@ -4,6 +4,6 @@ https://victor-wambua.github.io/matatu-remit/, three runs. Lighthouse's own mobi
 
 | Run | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT | Transfer |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 98 | 100 | 100 | 100 | 1.2 s | 0 | 170 ms | 430 KiB |
-| 2 | 100 | 100 | 100 | 100 | 1.3 s | 0 | 20 ms | 430 KiB |
-| 3 | 100 | 100 | 100 | 100 | 1.3 s | 0 | 20 ms | 430 KiB |
+| 1 | 100 | 100 | 100 | 100 | 1.2 s | 0 | 0 ms | 98 KiB |
+| 2 | 100 | 100 | 100 | 100 | 1.5 s | 0 | 0 ms | 98 KiB |
+| 3 | 100 | 100 | 100 | 100 | 1.3 s | 0 | 0 ms | 98 KiB |

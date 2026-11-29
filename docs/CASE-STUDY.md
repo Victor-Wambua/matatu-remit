@@ -53,6 +53,7 @@ The full log is [DECISIONS.md](DECISIONS.md). The ones that shaped the product:
 - **Tests that passed or failed against a stale build.** The preview server kept serving the previous build, so one run reported
   failures I had already fixed. The scripts now rebuild before they serve, and CI always builds fresh. I also found another session's
   server on the port my reference project uses, so this project has its own ports.
+- **The lead's review found five more things, all fair.** A figure broke mid-digit in the crew's recent-days table at 390 px ("2,80" over "0", heading "TARGE" over "T") because cells could break anywhere; compact tables now break only between words, keep figures whole, and a spec checks every table cell at 320 and 390 px (it fails on the old styles). The demo banner was 145 px tall on a phone; it is one line with a Details disclosure. A "Ready." status line was visible above the sign-in form; it is for screen readers only. After a payment showed Paid the page still said "You owe" the old amount; it now says "Before this payment you owed" while in flight and "After this payment you owe" with the new balance. And the 337 KB engine was fetched on first load; it is now fetched when the sign-in form is first touched.
 
 ## Results
 
@@ -62,9 +63,8 @@ All measured; the evidence is in [ACCEPTANCE.md](ACCEPTANCE.md) and [measurement
   99.3 % lines and 92.0 % branches.
 - 65 end-to-end tests: the 11 guided-path tests on Chromium, Firefox and WebKit, and on Chromium also layout at nine widths, keyboard, offline and preference specs, all passing in CI on Linux as well as on the builder's Mac.
 - axe: zero violations of any impact on every view at 320 and 1440 px in light and dark (104 scans, after fixing two serious and two lesser findings of my own).
-- Shell JavaScript 91 KB gzip. First load 435 KB gzip including 337 KB of SQLite WebAssembly, which misses the 300 KB budget (the reason is
-  the point of the architecture, recorded rather than hidden). On a 4x CPU and Slow 4G profile, the lab LCP on the live page was 1.0 s, CLS 0, INP 16 ms.
-- Lighthouse mobile on the live sign-in page: accessibility 100, best practices 100, SEO 100; performance 98, 100, 100 over three runs.
+- Shell JavaScript 91 KB gzip. The sign-in screen loads 98 KB gzip; the 337 KB SQLite WebAssembly engine is fetched when the form is first touched, so a working app is 435 KB in total, over the 300 KB budget (recorded, with the reason, rather than hidden). On a 4x CPU and Slow 4G profile, the lab LCP on the live page was 1.0 s, CLS 0, INP 48 ms.
+- Lighthouse mobile on the live sign-in page: accessibility 100, best practices 100, SEO 100; performance 100, 100, 100 over three runs.
 
 ## What I would do next
 

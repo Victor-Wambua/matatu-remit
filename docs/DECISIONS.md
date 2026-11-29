@@ -13,8 +13,7 @@ secret, and a visitor must not be able to damage anyone else's data.
 demo SQLite is `sql.js` (WebAssembly) behind a small `Db` interface, `fetch('/api/*')` is answered by the app inside
 the page, and the database file lives in IndexedDB. The same tests run on Node's built-in SQLite and on `sql.js`.
 **Consequences.** Nothing to deploy or reset on a server; each visitor has their own world; the owner and crew views
-run in one browser (a static demo cannot link two devices). Cost: the WebAssembly file is about 300 KB gzip, which
-alone exceeds the "300 KB first load" budget (see ACCEPTANCE F1). The session cookie is script-readable in the demo
+run in one browser (a static demo cannot link two devices). Cost: the WebAssembly file is 337 KB gzip. It is fetched when the sign-in form is first touched (not on the first request, and not precached by the service worker), so the sign-in screen is 98 KB; a working app is 435 KB in total, over the 300 KB figure (ACCEPTANCE F1 and section 5). The session cookie is script-readable in the demo
 because the page, not a browser, holds it; a real deployment's is `HttpOnly`.
 
 ## ADR 2: No UI framework
