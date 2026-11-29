@@ -15,6 +15,7 @@ const trim = (v: unknown, depth = 0): unknown => {
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trim(x, depth + 1)]));
   return v;
 };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the examples read fields of JSON answers
 async function show(
   who: Client,
   title: string,
