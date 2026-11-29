@@ -1,0 +1,61 @@
+{
+  "runs": 104,
+  "violations": [
+    {
+      "id": "empty-table-header",
+      "impact": "minor",
+      "nodes": 5,
+      "help": "Table header text should not be empty",
+      "where": "owner /setup?tab=vehicles 320px light"
+    },
+    {
+      "id": "landmark-unique",
+      "impact": "moderate",
+      "nodes": 1,
+      "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+      "where": "owner /setup?tab=vehicles 320px light"
+    },
+    {
+      "id": "empty-table-header",
+      "impact": "minor",
+      "nodes": 5,
+      "help": "Table header text should not be empty",
+      "where": "owner /setup?tab=vehicles 320px dark"
+    },
+    {
+      "id": "landmark-unique",
+      "impact": "moderate",
+      "nodes": 1,
+      "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+      "where": "owner /setup?tab=vehicles 320px dark"
+    },
+    {
+      "id": "empty-table-header",
+      "impact": "minor",
+      "nodes": 5,
+      "help": "Table header text should not be empty",
+      "where": "owner /setup?tab=vehicles 1440px light"
+    },
+    {
+      "id": "landmark-unique",
+      "impact": "moderate",
+      "nodes": 1,
+      "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+      "where": "owner /setup?tab=vehicles 1440px light"
+    },
+    {
+      "id": "empty-table-header",
+      "impact": "minor",
+      "nodes": 5,
+      "help": "Table header text should not be empty",
+      "where": "owner /setup?tab=vehicles 1440px dark"
+    },
+    {
+      "id": "landmark-unique",
+      "impact": "moderate",
+      "nodes": 1,
+      "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+      "where": "owner /setup?tab=vehicles 1440px dark"
+    }
+  ]
+}

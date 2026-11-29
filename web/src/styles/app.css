@@ -393,6 +393,13 @@ input[type='radio'] {
 .check label {
   font-weight: 400;
 }
+/* Checkboxes and radios are at least 24 px square (WCAG 2.2 target size); the label beside each is a larger target. */
+.check input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+}
 fieldset {
   border: var(--rule-w) solid var(--rule-strong);
   border-radius: var(--radius);
@@ -675,6 +682,7 @@ tr.is-total td {
 }
 .attention li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--s3);
@@ -949,7 +957,17 @@ main:focus,
 }
 td,
 th {
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+/* A table of a few short columns is never turned into cards; it wraps instead of scrolling. */
+table.compact th,
+table.compact td {
+  padding-inline: var(--s2);
+}
+table.compact thead th,
+table.compact td.num,
+table.compact th.num {
+  white-space: normal;
 }
 .mono {
   overflow-wrap: anywhere;
@@ -1012,7 +1030,7 @@ th a {
 }
 .big-figure {
   font-family: var(--font-display);
-  font-size: var(--step-4);
+  font-size: var(--step-3);
   font-weight: 700;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;

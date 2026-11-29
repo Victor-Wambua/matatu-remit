@@ -8,6 +8,8 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: 4rem;
+  /* A focused field is scrolled clear of the fixed phone navigation bar. */
+  scroll-padding-bottom: calc(var(--nav-h, 0px) + var(--s4));
 }
 
 body {

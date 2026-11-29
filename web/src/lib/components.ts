@@ -165,12 +165,13 @@ export function dataTable<T>(opts: {
       ),
     ),
   );
+  // A region that can scroll sideways must be reachable by keyboard, and it is named by the table's caption.
   const wrap = h(
     'div',
-    { class: 'table-wrap' },
+    { class: 'table-wrap', role: 'region', 'aria-label': opts.caption },
     h(
       'table',
-      { class: 'cards', role: 'table' },
+      { class: opts.compact ? 'compact' : 'cards', role: 'table' },
       h('caption', { class: opts.hideCaption ? 'sr-only' : '' }, opts.caption),
       h('thead', { role: 'rowgroup' }, head),
       h('tbody', { role: 'rowgroup' }, ...body),
@@ -183,10 +184,14 @@ export function dataTable<T>(opts: {
   // rem follows the reader's text size, so a larger text size switches to cards sooner.
   const apply = (width: number) => {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    table.classList.toggle('is-cards', width < (opts.wide ? 52 : 36) * rem);
+    if (!opts.compact) table.classList.toggle('is-cards', width < (opts.wide ? 52 : 36) * rem);
+    // Only a region that really scrolls sideways needs to be a keyboard stop.
+    requestAnimationFrame(() => {
+      if (wrap.scrollWidth > wrap.clientWidth) wrap.setAttribute('tabindex', '0');
+      else wrap.removeAttribute('tabindex');
+    });
   };
-  if (opts.compact) table.classList.remove('cards');
-  else if (typeof ResizeObserver === 'undefined') apply(window.innerWidth);
+  if (typeof ResizeObserver === 'undefined') apply(window.innerWidth);
   else
     new ResizeObserver((entries) =>
       apply(entries[0]?.contentRect.width ?? window.innerWidth),
