@@ -46,17 +46,32 @@ if (process.argv.includes('--online')) {
     'https://github.com/Victor-Wambua/engineering-standards/blob/main/QUALITY-BAR.md',
     'https://github.com/Victor-Wambua/mpesa-gateway',
   ];
+  // github.com sometimes answers 503 to a CI runner (rate limiting) for a page that exists. Retry with a pause, and for a blob page
+  // fall back to the same file on raw.githubusercontent.com, saying so in the output.
+  const get = async (u) => {
+    try {
+      return (await fetch(u, { redirect: 'follow' })).status;
+    } catch {
+      return 0;
+    }
+  };
   for (const u of URLS) {
     let status = 0;
-    for (let attempt = 0; attempt < 3 && status !== 200; attempt += 1) {
-      try {
-        status = (await fetch(u, { redirect: 'follow' })).status;
-      } catch {
-        status = 0;
-      }
-      if (status !== 200) await new Promise((r) => setTimeout(r, 4000));
+    for (let attempt = 0; attempt < 4 && status !== 200; attempt += 1) {
+      status = await get(u);
+      if (status !== 200) await new Promise((r) => setTimeout(r, 6000));
     }
-    console.log(`${status} ${u}`);
+    let via = '';
+    const blob = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+)$/.exec(u);
+    if (status !== 200 && blob) {
+      const raw = `https://raw.githubusercontent.com/${blob[1]}/${blob[2]}`;
+      const rawStatus = await get(raw);
+      if (rawStatus === 200) {
+        via = ` (github.com answered ${status}; the file answers 200 at ${raw})`;
+        status = 200;
+      }
+    }
+    console.log(`${status} ${u}${via}`);
     if (status !== 200) problems.push(`${u} answered ${status}`);
   }
 }
