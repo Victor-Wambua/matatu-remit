@@ -46,8 +46,9 @@ The full log is [DECISIONS.md](DECISIONS.md). The ones that shaped the product:
   crew's recent days at 320 px). The fix has three parts: table cells may break anywhere, short tables never turn into cards and wrap instead of
   scrolling, and a table region becomes a keyboard stop only when it really scrolls.
 - **Small radio buttons.** The sandbox-acknowledgement and provider radios were 22 px, under the 24 px minimum. They are 24 px now.
-- **A text size of 200 % overflowed** on the owner's dashboard (a status label in a flex row that did not wrap) and on the big "You owe"
-  figure. Both fixed; a spec checks every view at 200 % and 320 px.
+- **A text size of 200 % overflowed** on the owner's dashboard (a status label in a flex row that did not wrap), on the big "You owe"
+  figure, and, found only when CI ran on Linux with wider fonts, on the pay and cost forms (a date field and long radio labels that would not
+  shrink). All fixed; a spec checks every view at 200 % text, now at 300 px for margin.
 - **The phone navigation bar covered a focused field** on a short viewport. `scroll-padding-bottom` follows the bar's real height now.
 - **Tests that passed or failed against a stale build.** The preview server kept serving the previous build, so one run reported
   failures I had already fixed. The scripts now rebuild before they serve, and CI always builds fresh. I also found another session's
@@ -59,11 +60,11 @@ All measured; the evidence is in [ACCEPTANCE.md](ACCEPTANCE.md) and [measurement
 
 - 209 unit, property, integration and failure-injection tests, identical on Node's SQLite and on `sql.js`; coverage of `shared/` and `server/`
   99.3 % lines and 92.0 % branches.
-- 11 guided-path tests on Chromium, Firefox and WebKit; Chromium also runs layout at nine widths, keyboard, offline and preference specs.
-- axe: zero serious or critical violations on every view at 320 and 1440 px in light and dark.
+- 65 end-to-end tests: the 11 guided-path tests on Chromium, Firefox and WebKit, and on Chromium also layout at nine widths, keyboard, offline and preference specs, all passing in CI on Linux as well as on the builder's Mac.
+- axe: zero violations of any impact on every view at 320 and 1440 px in light and dark (104 scans, after fixing two serious and two lesser findings of my own).
 - Shell JavaScript 91 KB gzip. First load 435 KB gzip including 337 KB of SQLite WebAssembly, which misses the 300 KB budget (the reason is
-  the point of the architecture, recorded rather than hidden). On a 4x CPU and Slow 4G profile, the lab LCP was 0.88 s, CLS 0, INP 40 ms.
-- Lighthouse mobile on the sign-in page: accessibility 100, best practices 100, SEO 100; performance 89, 100, 100 over three runs.
+  the point of the architecture, recorded rather than hidden). On a 4x CPU and Slow 4G profile, the lab LCP on the live page was 1.0 s, CLS 0, INP 16 ms.
+- Lighthouse mobile on the live sign-in page: accessibility 100, best practices 100, SEO 100; performance 98, 100, 100 over three runs.
 
 ## What I would do next
 

@@ -106,8 +106,8 @@ checklist covers it. 360 px is in the layout matrix and nothing scrolls sideways
 
 ## 9. Accessibility
 
-- axe (WCAG 2.2 A and AA plus best practice) on every view at 320 and 1440 px in light and dark, including dialogs: **zero serious or critical
-  violations** (script, [measurements/axe.json](measurements/axe.json) lists anything lesser).
+- axe (WCAG 2.2 A and AA plus best practice) on every view at 320 and 1440 px in light and dark, including dialogs: **zero violations of any
+  impact in 104 scans** (script, [measurements/axe.json](measurements/axe.json)).
 - Contrast computed for 32 pairs in both themes: [measurements/CONTRAST.md](measurements/CONTRAST.md).
 - Target size: every button, link and input in the tested views is 44 px high up to 1024 px and 24 px at least above it; radios and
   checkboxes are 24 px (script, `e2e/responsive.spec.ts`).
