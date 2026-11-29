@@ -63,7 +63,7 @@ All measured; the evidence is in [ACCEPTANCE.md](ACCEPTANCE.md) and [measurement
   99.3 % lines and 92.0 % branches.
 - 65 end-to-end tests: the 11 guided-path tests on Chromium, Firefox and WebKit, and on Chromium also layout at nine widths, keyboard, offline and preference specs, all passing in CI on Linux as well as on the builder's Mac.
 - axe: zero violations of any impact on every view at 320 and 1440 px in light and dark (104 scans, after fixing two serious and two lesser findings of my own).
-- Shell JavaScript 91 KB gzip. The sign-in screen loads 98 KB gzip; the 337 KB SQLite WebAssembly engine is fetched when the form is first touched, so a working app is 435 KB in total, over the 300 KB budget (recorded, with the reason, rather than hidden). On a 4x CPU and Slow 4G profile, the lab LCP on the live page was 1.0 s, CLS 0, INP 48 ms.
+- Shell JavaScript 91 KB gzip. The sign-in screen loads 98 KB gzip; the 337 KB SQLite WebAssembly engine is fetched when the form is first touched, so a working app is 435 KB in total, over the 300 KB budget (recorded, with the reason, rather than hidden). On a 4x CPU and Slow 4G profile, the lab LCP on the live page was 1.0 s, CLS 0, INP 32 ms.
 - Lighthouse mobile on the live sign-in page: accessibility 100, best practices 100, SEO 100; performance 100, 100, 100 over three runs.
 
 ## What I would do next
