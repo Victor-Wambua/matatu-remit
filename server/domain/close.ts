@@ -1,11 +1,18 @@
 import { A } from '../../shared/accounts.ts';
-import { settleDay, ruleReason, type CarryRule } from '../../shared/settlement.ts';
+import { settleDay, ruleReason, type DayResult } from '../../shared/settlement.ts';
 import { addDays, nairobiDate, startOfNairobiDay } from '../../shared/time.ts';
 import { all, get, insert, scalar, tx } from '../db/core.ts';
 import type { Db } from '../db/core.ts';
 import { conflict, unprocessable } from '../lib/errors.ts';
 import { audit } from './audit.ts';
-import { dayPlan, firstOpenDate, loadRules, vehicleFor } from './calendar.ts';
+import {
+  dayPlan,
+  firstOpenDate,
+  loadRules,
+  vehicleFor,
+  type Rules,
+  type VehicleDay,
+} from './calendar.ts';
 import type { Ctx } from './context.ts';
 import { moveCrew } from './journal.ts';
 
@@ -53,6 +60,83 @@ const lastClosing = (db: Db, crewId: number): number =>
     0,
   );
 
+export interface PlannedLine {
+  crewId: number;
+  vehicleId: number;
+  shareBp: number;
+  openingKes: number;
+  targetKes: number;
+  adjustedKes: number;
+  remittedKes: number;
+  deductedKes: number;
+  manualWaivedKes: number;
+  result: DayResult;
+}
+
+/**
+ * What closing `date` would write: the vehicle days and, for every crew member with a target or any balance or
+ * movement, the settlement line. Reads only. `closeDay` writes exactly this, and the Days screen shows it as a preview.
+ */
+export function planLines(
+  db: Db,
+  date: string,
+  rules: Rules,
+): { plan: VehicleDay[]; lines: PlannedLine[] } {
+  const plan = dayPlan(db, date);
+  const targets = new Map<number, { vehicleId: number; targetKes: number; shareBp: number }>();
+  for (const v of plan)
+    v.accountable.forEach((a, i) =>
+      targets.set(a.crewId, {
+        vehicleId: v.vehicleId,
+        targetKes: v.parts[i] ?? 0,
+        shareBp: a.shareBp,
+      }),
+    );
+  const crewIds = new Set<number>(targets.keys());
+  // Anyone with a balance or movement is included too (a former crew member paying arrears).
+  for (const c of all<{ id: number }>(db, 'SELECT id FROM crews')) {
+    if (crewIds.has(c.id)) continue;
+    const a = activityFor(db, c.id, date);
+    if (
+      lastClosing(db, c.id) !== 0 ||
+      a.adjusted !== 0 ||
+      a.remitted > 0 ||
+      a.deducted > 0 ||
+      a.manualWaived > 0
+    )
+      crewIds.add(c.id);
+  }
+  const lines: PlannedLine[] = [];
+  for (const crewId of [...crewIds].sort((a, b) => a - b)) {
+    const t = targets.get(crewId);
+    const vehicleId = t?.vehicleId ?? vehicleFor(db, crewId, date);
+    if (vehicleId === null) continue;
+    const act = activityFor(db, crewId, date);
+    const openingKes = lastClosing(db, crewId);
+    const targetKes = t?.targetKes ?? 0;
+    lines.push({
+      crewId,
+      vehicleId,
+      shareBp: t?.shareBp ?? 0,
+      openingKes,
+      targetKes,
+      adjustedKes: act.adjusted,
+      remittedKes: act.remitted,
+      deductedKes: act.deducted,
+      manualWaivedKes: act.manualWaived,
+      result: settleDay({
+        openingKes,
+        expectedKes: targetKes + act.adjusted,
+        remittedKes: act.remitted,
+        deductedKes: act.deducted,
+        manualWaivedKes: act.manualWaived,
+        rule: rules.rule,
+      }),
+    });
+  }
+  return { plan, lines };
+}
+
 /**
  * Close the oldest open day. Every vehicle and every crew member with a target or any movement that day gets a
  * line that compares what was expected with what was remitted and deducted, applies the owner's carry rule to
@@ -86,7 +170,7 @@ export function closeDay(ctx: Ctx, opts: { date?: string; early?: boolean } = {}
       early ? 1 : 0,
       JSON.stringify(rules.rule),
     );
-    const plan = dayPlan(ctx.db, date);
+    const { plan, lines } = planLines(ctx.db, date, rules);
     for (const v of plan) {
       insert(
         ctx.db,
@@ -101,29 +185,6 @@ export function closeDay(ctx: Ctx, opts: { date?: string; early?: boolean } = {}
         v.reductionReason,
       );
     }
-    // Crews that owe a target today, plus anyone with a balance or movement (a former crew member paying arrears).
-    const targets = new Map<number, { vehicleId: number; targetKes: number; shareBp: number }>();
-    for (const v of plan)
-      v.accountable.forEach((a, i) =>
-        targets.set(a.crewId, {
-          vehicleId: v.vehicleId,
-          targetKes: v.parts[i] ?? 0,
-          shareBp: a.shareBp,
-        }),
-      );
-    const crewIds = new Set<number>(targets.keys());
-    for (const c of all<{ id: number }>(ctx.db, 'SELECT id FROM crews')) {
-      if (crewIds.has(c.id)) continue;
-      const a = activityFor(ctx.db, c.id, date);
-      if (
-        lastClosing(ctx.db, c.id) !== 0 ||
-        a.adjusted !== 0 ||
-        a.remitted > 0 ||
-        a.deducted > 0 ||
-        a.manualWaived > 0
-      )
-        crewIds.add(c.id);
-    }
     const out: CloseSummary = {
       date,
       early,
@@ -134,53 +195,39 @@ export function closeDay(ctx: Ctx, opts: { date?: string; early?: boolean } = {}
       waivedKes: 0,
       carriedKes: 0,
     };
-    for (const crewId of [...crewIds].sort((a, b) => a - b)) {
-      const t = targets.get(crewId);
-      const vehicleId = t?.vehicleId ?? vehicleFor(ctx.db, crewId, date);
-      if (vehicleId === null) continue;
-      const act = activityFor(ctx.db, crewId, date);
-      const opening = lastClosing(ctx.db, crewId);
-      const target = t?.targetKes ?? 0;
-      const r = settleDay({
-        openingKes: opening,
-        expectedKes: target + act.adjusted,
-        remittedKes: act.remitted,
-        deductedKes: act.deducted,
-        manualWaivedKes: act.manualWaived,
-        rule: rules.rule,
-      });
-      const ruleWaived = r.waivedKes - act.manualWaived;
+    for (const l of lines) {
+      const ruleWaived = l.result.waivedKes - l.manualWaivedKes;
       insert(
         ctx.db,
         `INSERT INTO close_lines (close_id, date, crew_id, vehicle_id, share_bp, opening_kes, target_kes, adjusted_kes, expected_kes, remitted_kes, deducted_kes, waived_kes, carried_kes, closing_kes, rule_waived_kes)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         closeId,
         date,
-        crewId,
-        vehicleId,
-        t?.shareBp ?? 0,
-        opening,
-        target,
-        act.adjusted,
-        target + act.adjusted,
-        act.remitted,
-        act.deducted,
-        r.waivedKes,
-        r.carriedKes,
-        r.closingKes,
+        l.crewId,
+        l.vehicleId,
+        l.shareBp,
+        l.openingKes,
+        l.targetKes,
+        l.adjustedKes,
+        l.targetKes + l.adjustedKes,
+        l.remittedKes,
+        l.deductedKes,
+        l.result.waivedKes,
+        l.result.carriedKes,
+        l.result.closingKes,
         ruleWaived,
       );
-      if (target > 0)
+      if (l.targetKes > 0)
         moveCrew(ctx, {
           kind: 'accrual',
           refType: 'close',
           refId: closeId,
           bizDate: date,
           memo: `Target ${date}`,
-          crewId,
-          vehicleId,
+          crewId: l.crewId,
+          vehicleId: l.vehicleId,
           other: A.target,
-          amount: target,
+          amount: l.targetKes,
           owes: true,
         });
       if (ruleWaived > 0)
@@ -189,19 +236,19 @@ export function closeDay(ctx: Ctx, opts: { date?: string; early?: boolean } = {}
           refType: 'close',
           refId: closeId,
           bizDate: date,
-          memo: ruleReason(rules.rule as CarryRule),
-          crewId,
-          vehicleId,
+          memo: ruleReason(rules.rule),
+          crewId: l.crewId,
+          vehicleId: l.vehicleId,
           other: A.waived,
           amount: ruleWaived,
           owes: false,
         });
       out.lines += 1;
-      out.targetKes += target;
-      out.remittedKes += act.remitted;
-      out.deductedKes += act.deducted;
-      out.waivedKes += r.waivedKes;
-      out.carriedKes += r.carriedKes;
+      out.targetKes += l.targetKes;
+      out.remittedKes += l.remittedKes;
+      out.deductedKes += l.deductedKes;
+      out.waivedKes += l.result.waivedKes;
+      out.carriedKes += l.result.carriedKes;
     }
     audit(ctx, early ? 'day.close_early' : 'day.close', 'daily_close', date, { ...out });
     return out;

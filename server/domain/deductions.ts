@@ -79,8 +79,7 @@ export function submitDeduction(ctx: Ctx, d: NewDeduction): number {
     if (!(DEDUCTION_KINDS as readonly string[]).includes(d.kind))
       throw unprocessable('Choose fuel, repair, fine or parking.', 'kind');
     const vehicleId = vehicleOn(ctx.db, crewId, d.forDate);
-    if (vehicleId === null)
-      throw unprocessable('You were not on a vehicle that day.', 'forDate');
+    if (vehicleId === null) throw unprocessable('You were not on a vehicle that day.', 'forDate');
     const chargedTo = attributedCrew(ctx.db, vehicleId, d.forDate);
     if (chargedTo === null)
       throw unprocessable(
