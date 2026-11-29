@@ -430,7 +430,7 @@ export function createApp({ db, config, now = Date.now, gateways = {} }: AppDeps
   });
 
   // ---- weeks ----------------------------------------------------------------------------------
-  app.get('/api/weeks', perm('statement.view'), (c) => c.json({ data: weekList(ctxOf(c)) }));
+  app.get('/api/weeks', (c) => c.json({ data: weekList(ctxOf(c)) }));
   app.get('/api/weeks/:end', async (c) =>
     c.json({ data: await weekStatement(ctxOf(c), dateParam(c, 'end')) }),
   );

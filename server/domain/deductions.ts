@@ -192,9 +192,18 @@ export function listDeductions(
   if (f.crewId !== undefined) assertCrew(ctx, f.crewId);
   const where: string[] = [];
   const params: (string | number)[] = [];
-  if (f.status) (where.push('x.status = ?'), params.push(f.status));
-  if (f.crewId !== undefined) (where.push('x.crew_id = ?'), params.push(f.crewId));
-  if (f.id !== undefined) (where.push('x.id = ?'), params.push(f.id));
+  if (f.status) {
+    where.push('x.status = ?');
+    params.push(f.status);
+  }
+  if (f.crewId !== undefined) {
+    where.push('x.crew_id = ?');
+    params.push(f.crewId);
+  }
+  if (f.id !== undefined) {
+    where.push('x.id = ?');
+    params.push(f.id);
+  }
   return all<DeductionRow & { crew_name: string; plate: string }>(
     ctx.db,
     `SELECT x.*, c.name AS crew_name, v.plate FROM deductions x JOIN crews c ON c.id = x.crew_id JOIN vehicles v ON v.id = x.vehicle_id

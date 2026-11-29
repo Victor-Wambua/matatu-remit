@@ -135,6 +135,7 @@ describe('settling and reopening', () => {
   it('lists the weeks with their state', async () => {
     const f = await openFleet();
     assert.deepEqual(weekList(f.owner), []);
+    assert.deepEqual(weekList(f.crewCtx(f.wanjala)), []);
     for (let i = 0; i < 9; i += 1) closeNext(f);
     await settleWeek(f.owner, '2026-11-22');
     const l = weekList(f.owner);

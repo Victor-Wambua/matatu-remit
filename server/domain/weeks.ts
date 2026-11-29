@@ -393,23 +393,39 @@ export async function reopenWeek(
   return weekStatement(ctx, weekEnd);
 }
 
-/** The settlement weeks that have at least one closed day, newest first, with their state. */
+/**
+ * The settlement weeks that have at least one closed day, newest first, with their state. Staff see every week; a crew
+ * member sees only the weeks in which they have a closed line.
+ */
 export function weekList(
   ctx: Ctx,
   count = 8,
 ): { weekEnd: string; state: string; closedDays: number }[] {
-  requirePerm(ctx, 'statement.view');
+  const crewId = ctx.actor.role === 'crew' ? ctx.actor.crewId : null;
+  if (ctx.actor.role === 'crew' && crewId === null) throw notFound();
+  if (ctx.actor.role !== 'crew') requirePerm(ctx, 'statement.view');
   const rules = loadRules(ctx.db);
   const last = lastClosedDate(ctx.db);
   if (last === null) return [];
   const out: { weekEnd: string; state: string; closedDays: number }[] = [];
-  const pending = weekEndOf(addDays(last, 0), rules.settlementDow);
+  const first = weekEndOf(rules.booksStart, rules.settlementDow);
   for (
-    let e = pending, n = 0;
-    n < count && e >= weekEndOf(rules.booksStart, rules.settlementDow);
-    e = addDays(e, -7), n += 1
+    let e = weekEndOf(last, rules.settlementDow), n = 0;
+    n < count && e >= first;
+    e = addDays(e, -7)
   ) {
     const days = weekDates(e);
+    if (
+      crewId !== null &&
+      !get(
+        ctx.db,
+        'SELECT 1 FROM close_lines WHERE crew_id = ? AND date >= ? AND date <= ?',
+        crewId,
+        days[0] as string,
+        e,
+      )
+    )
+      continue;
     const closed = days.filter((d) => d <= last).length;
     const hist = get<{ status: string }>(
       ctx.db,
@@ -427,6 +443,7 @@ export function weekList(
           ? 'ready'
           : 'open',
     });
+    n += 1;
   }
   return out;
 }

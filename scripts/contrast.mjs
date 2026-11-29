@@ -71,11 +71,10 @@ const PAIRS = [
   ['rule-strong', 'bg', 3, 'Input and button borders on the page'],
   ['rule-strong', 'surface', 3, 'Input and button borders on cards'],
   ['accent', 'surface', 3, 'Accent as a UI indicator (active tab, nav marker)'],
-  ['bar-current', 'surface-2', 3, 'Ageing bar: not yet due'],
-  ['bar-1', 'surface-2', 3, 'Ageing bar: 1 to 30 days'],
-  ['bar-2', 'surface-2', 3, 'Ageing bar: 31 to 60 days'],
-  ['bar-3', 'surface-2', 3, 'Ageing bar: 61 to 90 days'],
-  ['bar-4', 'surface-2', 3, 'Ageing bar: over 90 days'],
+  ['chart-paid', 'surface', 3, 'Chart: remitted bar'],
+  ['chart-short', 'surface', 3, 'Chart: shortfall bar'],
+  ['chart-target', 'surface', 3, 'Chart: target marker'],
+  ['plate-ink', 'plate-bg', 4.5, 'Number-plate chip text'],
 ];
 
 const rows = [];

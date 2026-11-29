@@ -30,7 +30,7 @@ const MATRIX: [string, string, Who[]][] = [
   ['POST', '/api/waivers', OWNER],
   ['GET', '/api/exceptions', STAFF],
   ['POST', '/api/exceptions/:id/resolve', STAFF],
-  ['GET', '/api/weeks', STAFF],
+  ['GET', '/api/weeks', ALL],
   ['GET', '/api/weeks/:end', ALL],
   ['POST', '/api/weeks/:end/settle', STAFF],
   ['POST', '/api/weeks/:end/reopen', OWNER],

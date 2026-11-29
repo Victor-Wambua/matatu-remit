@@ -844,8 +844,14 @@ export function auditLog(
   requirePerm(ctx, 'audit.view');
   const where: string[] = [];
   const params: (string | number)[] = [];
-  if (f.before !== undefined) (where.push('id < ?'), params.push(f.before));
-  if (f.action) (where.push('action LIKE ?'), params.push(`${f.action.replace(/[%_]/g, '')}%`));
+  if (f.before !== undefined) {
+    where.push('id < ?');
+    params.push(f.before);
+  }
+  if (f.action) {
+    where.push('action LIKE ?');
+    params.push(`${f.action.replace(/[%_]/g, '')}%`);
+  }
   return all<{
     id: number;
     at: number;
