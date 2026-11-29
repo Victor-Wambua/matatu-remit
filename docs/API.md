@@ -28,7 +28,7 @@ Response `200`:
 ```json
 {
   "data": {
-    "csrf": "DiEvGw34Hzj8Kj5WUPLplMzFqtk72BqP",
+    "csrf": "t-rfbsBRmBp48eE8IrlYk23_AEPQBu9w",
     "user": {
       "id": 3,
       "name": "wanjala user",
@@ -84,7 +84,7 @@ Response `202`:
 ```json
 {
   "data": {
-    "id": "MRF4019AE6",
+    "id": "MR2F2AE32A",
     "provider": "simulator",
     "amountKes": 2000,
     "chargedKes": 2000,
@@ -123,7 +123,7 @@ Response `202`:
 ```json
 {
   "data": {
-    "id": "MRF4019AE6",
+    "id": "MR2F2AE32A",
     "provider": "simulator",
     "amountKes": 2000,
     "chargedKes": 2000,
@@ -171,14 +171,14 @@ Response `422`:
 
 ### Poll until the gateway says succeeded
 
-`GET /api/pay/requests/MRF4019AE6`
+`GET /api/pay/requests/MR2F2AE32A`
 
 Response `200`:
 
 ```json
 {
   "data": {
-    "id": "MRF4019AE6",
+    "id": "MR2F2AE32A",
     "provider": "simulator",
     "amountKes": 2000,
     "chargedKes": 2000,
@@ -219,7 +219,7 @@ Response `200`:
     "receivedAt": 1794808806000,
     "creditDate": "2026-11-16",
     "afterCloseFor": null,
-    "note": "Prompt MRF4019AE6"
+    "note": "Prompt MR2F2AE32A"
   }
 }
 ```

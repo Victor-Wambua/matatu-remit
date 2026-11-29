@@ -15,7 +15,6 @@ const trim = (v: unknown, depth = 0): unknown => {
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trim(x, depth + 1)]));
   return v;
 };
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the examples read fields of JSON answers
 async function show(
   who: Client,
   title: string,
@@ -23,7 +22,7 @@ async function show(
   path: string,
   body?: unknown,
   headers?: Record<string, string>,
-): Promise<{ status: number; body: any }> {
+): Promise<{ status: number; body: { data: Record<string, unknown> } }> {
   const res = method === 'GET' ? await who.get(path) : await who.post(path, body, headers);
   out.push(
     `### ${title}\n\n\`${method} ${path}\`${

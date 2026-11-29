@@ -54,7 +54,7 @@ for that day's close, and extra money simply reduces the balance.
 **Decision.** A day closes once, in date order, for every vehicle at once. A remittance is credited to
 `max(date received, first open date)`. A payment that succeeds after its day closed is a normal remittance credited to the
 next open day, labelled "received after the day closed", and shows in the statement as such. A deduction approved after
-its day closed posts an adjustment on the next open day. A deduction rejected after the day closed changes nothing,
+its day closed is counted on the next open day and labelled late (it has no separate adjustment row). A deduction rejected after the day closed changes nothing,
 because it never counted. Closing before the cut-off needs a confirmation and is audited as "closed early".
 **Consequences.** Closed close lines are snapshots that nothing can alter. A crew who paid at 23:58 and whose callback
 lands at 00:03 sees it on the next day's line; the statement says why.
@@ -90,8 +90,10 @@ edited.
 **Context.** "Two crews on one vehicle in a day."
 **Decision.** An assignment carries `share_bp` (basis points of the vehicle's target). Two drivers on a shift split are 6000
 and 4000; the target is divided with largest-remainder rounding so the parts always add up to the target to the shilling. A
-conductor has a share of 0: they can see the vehicle's day and record a deduction (attributed to the driver with the
-largest share that day) but never owe a target. Shares of overlapping assignments cannot exceed 10000. If they add up to
+conductor has a share of 0: they can see the vehicle's day and record a deduction (charged to the driver with the
+largest share that day) but never owe a target. A driver who owes a share is charged for their own
+deductions, not the other driver's (an early version charged every cost to the larger share; found in review,
+fixed, with a regression test). Shares of overlapping assignments cannot exceed 10000. If they add up to
 less, the unassigned remainder is not accrued and the close flags it.
 
 ## ADR 10: Payments follow the gateway standard

@@ -14,7 +14,6 @@ import {
   pageHead,
   sectionTitle,
   tabBar,
-  type FieldSpec,
 } from '../lib/components.ts';
 import { h } from '../lib/dom.ts';
 import { clockText, formatKes, percentText, shortDay, kesOf } from '../lib/format.ts';
@@ -453,11 +452,10 @@ function vehicleBlock(v: SetupView, veh: SetupView['vehicles'][number]): HTMLEle
         label: T.reduceHours,
         hint: T.reduceHoursHint,
         kind: 'text',
-        placeholder: undefined,
         value: '',
         enterkeyhint: 'next',
         validate: (x) => (x !== '' && parseClock(x) === null ? 'Use a time like 12:00.' : null),
-      } as FieldSpec,
+      },
       {
         name: 'reducedKes',
         label: T.reduceTo,
