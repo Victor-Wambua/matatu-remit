@@ -52,10 +52,24 @@ describe('deductions', () => {
     assert.equal(crewJournalBalance(f.db, f.wanjala), -800);
   });
 
-  it('on a shift split the cost is charged to the driver with the larger share', async () => {
+  it('on a shift split a driver is charged for their own costs, not the other driver (regression: it once went to the larger share)', async () => {
     const f = await openFleet();
-    const id = submitDeduction(f.crewCtx(f.barasa), fuel('2026-11-16', 500));
-    assert.equal(listDeductions(f.manager, { id })[0]?.crewId, f.akinyi);
+    const night = submitDeduction(f.crewCtx(f.barasa), {
+      forDate: '2026-11-16',
+      kind: 'fuel',
+      amountKes: 500,
+      reason: 'Fuel for the night shift',
+      slipNo: '',
+    });
+    const day = submitDeduction(f.crewCtx(f.akinyi), {
+      forDate: '2026-11-16',
+      kind: 'fuel',
+      amountKes: 700,
+      reason: 'Fuel for the day shift',
+      slipNo: '',
+    });
+    assert.equal(listDeductions(f.manager, { id: night })[0]?.crewId, f.barasa);
+    assert.equal(listDeductions(f.manager, { id: day })[0]?.crewId, f.akinyi);
   });
 
   it('a decision is final: a second approve or a reject after approval is refused', async () => {

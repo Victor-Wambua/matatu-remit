@@ -4,7 +4,7 @@ import { all, get, insert, run, tx } from '../db/core.ts';
 import type { Db } from '../db/core.ts';
 import { conflict, forbidden, notFound, unprocessable } from '../lib/errors.ts';
 import { audit } from './audit.ts';
-import { attributedCrew, firstOpenDate, vehicleOn } from './calendar.ts';
+import { accountableOn, attributedCrew, firstOpenDate, vehicleOn } from './calendar.ts';
 import type { Ctx } from './context.ts';
 import { requirePerm } from './guard.ts';
 import { moveCrew } from './journal.ts';
@@ -80,7 +80,11 @@ export function submitDeduction(ctx: Ctx, d: NewDeduction): number {
       throw unprocessable('Choose fuel, repair, fine or parking.', 'kind');
     const vehicleId = vehicleOn(ctx.db, crewId, d.forDate);
     if (vehicleId === null) throw unprocessable('You were not on a vehicle that day.', 'forDate');
-    const chargedTo = attributedCrew(ctx.db, vehicleId, d.forDate);
+    // A driver who owes a share pays for their own costs. A conductor owes nothing, so theirs go to the lead driver.
+    const accountable = accountableOn(ctx.db, vehicleId, d.forDate).some(
+      (a) => a.crewId === crewId,
+    );
+    const chargedTo = accountable ? crewId : attributedCrew(ctx.db, vehicleId, d.forDate);
     if (chargedTo === null)
       throw unprocessable(
         'Nobody owes a target on that vehicle that day, so there is nothing to deduct from.',

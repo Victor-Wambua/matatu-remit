@@ -244,6 +244,7 @@ export async function weekPage(end: string): Promise<RenderResult> {
           hideCaption: true,
           wide: true,
           rows: v.crews,
+          cardsBelowRem: 40,
           footer: [footer],
           columns: [
             { label: W.colCrew, rowHeader: true, cell: (c) => c.name },

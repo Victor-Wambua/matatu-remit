@@ -130,6 +130,8 @@ export function dataTable<T>(opts: {
   empty?: Child;
   /** A table with many columns switches to stacked cards earlier (below 52rem of its own width instead of 36rem). */
   wide?: boolean;
+  /** Stack into cards below this width (in rem) of the table's own space. Overrides `wide` for a table that reads better as a table for longer. */
+  cardsBelowRem?: number;
   /** Never stack into cards: for a table of three or four short columns that fits a phone as it is. */
   compact?: boolean;
 }): HTMLElement {
@@ -184,7 +186,11 @@ export function dataTable<T>(opts: {
   // rem follows the reader's text size, so a larger text size switches to cards sooner.
   const apply = (width: number) => {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    if (!opts.compact) table.classList.toggle('is-cards', width < (opts.wide ? 52 : 36) * rem);
+    if (!opts.compact)
+      table.classList.toggle(
+        'is-cards',
+        width < (opts.cardsBelowRem ?? (opts.wide ? 52 : 36)) * rem,
+      );
     // Only a region that really scrolls sideways needs to be a keyboard stop.
     requestAnimationFrame(() => {
       if (wrap.scrollWidth > wrap.clientWidth) wrap.setAttribute('tabindex', '0');

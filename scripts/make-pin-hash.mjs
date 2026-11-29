@@ -8,12 +8,18 @@ const iterations = Number(process.argv[2] ?? 600_000);
 const hex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
 const enc = new TextEncoder();
 const salt = crypto.getRandomValues(new Uint8Array(16));
-const base = await crypto.subtle.importKey('raw', enc.encode('135790'), 'PBKDF2', false, ['deriveBits']);
+const base = await crypto.subtle.importKey('raw', enc.encode('135790'), 'PBKDF2', false, [
+  'deriveBits',
+]);
 const times = [];
 let bits;
 for (let i = 0; i < 5; i += 1) {
   const t = performance.now();
-  bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, base, 256);
+  bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations },
+    base,
+    256,
+  );
   times.push(performance.now() - t);
 }
 const stored = `pbkdf2-sha256$${iterations}$${hex(salt)}$${hex(bits)}`;
@@ -28,4 +34,6 @@ export const DEMO_PIN_HASH =
   '${stored}';
 `,
 );
-console.log(`${iterations} iterations, five runs in ms: ${times.map((t) => t.toFixed(0)).join(', ')}`);
+console.log(
+  `${iterations} iterations, five runs in ms: ${times.map((t) => t.toFixed(0)).join(', ')}`,
+);
