@@ -68,10 +68,11 @@ for (const width of WIDTHS) {
   });
 }
 
-test('200 % text size at 320 px loses no content and does not scroll sideways', async ({
+// Tested at 300 px, a little under the 320 px the standard names, so a platform whose fonts are wider than macOS (Linux CI) still passes.
+test('200 % text size at 300 px loses no content and does not scroll sideways', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 320, height: 700 });
+  await page.setViewportSize({ width: 300, height: 700 });
   await signInAs(page, 'david');
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%';

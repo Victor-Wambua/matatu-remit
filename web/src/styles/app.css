@@ -1130,3 +1130,28 @@ details.table-alt > summary {
 .receipt--test {
   border-style: dashed;
 }
+
+/* Form controls can shrink below their natural width, so a date field or a long label never pushes the page sideways (200 % text on a narrow phone). */
+.field,
+.form-row > *,
+.input-prefix {
+  min-width: 0;
+}
+.field input:not([type='checkbox']):not([type='radio']),
+.field select,
+.field textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+.big-figure {
+  overflow-wrap: anywhere;
+}
+.owe-lines > div {
+  flex-wrap: wrap;
+}
+.page-head > div {
+  min-width: 0;
+}
+.page-head h1 {
+  overflow-wrap: anywhere;
+}
