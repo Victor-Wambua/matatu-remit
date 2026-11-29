@@ -235,10 +235,8 @@ export async function dashboardPage(): Promise<RenderResult> {
           h(
             'dd',
             null,
-            D.remittedOf(
-              formatKes(v.weekToDate.remittedKes + v.weekToDate.deductedKes),
-              formatKes(v.weekToDate.expectedKes),
-            ),
+            formatKes(v.weekToDate.remittedKes + v.weekToDate.deductedKes),
+            h('small', { class: 'muted' }, D.ofExpected(formatKes(v.weekToDate.expectedKes))),
           ),
         ),
         h(
@@ -248,10 +246,8 @@ export async function dashboardPage(): Promise<RenderResult> {
           h(
             'dd',
             null,
-            D.remittedOf(
-              formatKes(v.month.remittedKes + v.month.deductedKes),
-              formatKes(v.month.expectedKes),
-            ),
+            formatKes(v.month.remittedKes + v.month.deductedKes),
+            h('small', { class: 'muted' }, D.ofExpected(formatKes(v.month.expectedKes))),
           ),
         ),
         h(

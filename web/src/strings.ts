@@ -298,7 +298,6 @@ export const S = {
     live: 'today, so far',
     week: 'This week so far',
     month: 'The last 28 days',
-    remittedOf: (r: string, e: string) => `${r} of ${e}`,
     ranking: 'Which vehicle earns',
     rankingLead:
       'Remitted plus approved costs, as a share of the target, over the last 14 closed days.',

@@ -94,6 +94,6 @@ export default defineConfig({
   publicDir: at('./public'),
   plugins: [contentPolicy(), offlineCache()],
   build: { outDir: at('../dist'), emptyOutDir: true, target: 'es2022', sourcemap: true },
-  server: { port: 5173, strictPort: true },
-  preview: { port: 4173, strictPort: true },
+  server: { port: 5317, strictPort: true },
+  preview: { port: 4317, strictPort: true },
 });

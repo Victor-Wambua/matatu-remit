@@ -5,15 +5,14 @@ import { h } from '../lib/dom.ts';
 import {
   clockText,
   DAY_STATUS_LABEL,
+  formatAmount,
   formatKes,
-  METHOD_LABEL,
   percentText,
   shortDay,
 } from '../lib/format.ts';
 import type { RenderResult } from '../lib/router.ts';
 import { plate } from '../lib/widgets.ts';
 import { S } from '../strings.ts';
-import { formatDateTime } from '../lib/format.ts';
 
 const C = S.crew;
 
@@ -96,13 +95,13 @@ export async function crewHomePage(crewId?: number): Promise<RenderResult> {
     h(
       'section',
       { class: 'stack', 'aria-labelledby': 'days-title' },
-      sectionTitle(C.recentDays),
+      sectionTitle(C.recentDays, h('span', { class: 'muted' }, 'KES')),
       dataTable({
         caption: C.recentDaysCaption,
         hideCaption: true,
-        wide: true,
+        compact: true,
         empty: empty(C.noDays),
-        rows: v.history,
+        rows: v.history.slice(0, 7),
         columns: [
           {
             label: C.colDate,
@@ -111,21 +110,36 @@ export async function crewHomePage(crewId?: number): Promise<RenderResult> {
               h(
                 'span',
                 null,
-                shortDay(r.date),
+                h('span', { class: 'nowrap' }, shortDay(r.date)),
                 r.vehicleStatus !== 'working'
-                  ? h('span', { class: 'muted' }, ` · ${DAY_STATUS_LABEL[r.vehicleStatus] ?? ''}`)
+                  ? h('div', { class: 'muted' }, DAY_STATUS_LABEL[r.vehicleStatus] ?? '')
                   : null,
               ),
           },
-          { label: C.colTarget, num: true, cell: (r) => formatKes(r.targetKes + r.adjustedKes) },
-          { label: C.colPaid, num: true, cell: (r) => formatKes(r.remittedKes) },
-          { label: C.colCosts, num: true, cell: (r) => formatKes(r.deductedKes) },
-          { label: C.colWaived, num: true, cell: (r) => formatKes(r.waivedKes) },
+          { label: C.colTarget, num: true, cell: (r) => formatAmount(r.targetKes + r.adjustedKes) },
+          {
+            label: C.colPaid,
+            num: true,
+            cell: (r) =>
+              h(
+                'span',
+                null,
+                formatAmount(r.remittedKes),
+                r.deductedKes
+                  ? h('div', { class: 'muted' }, `+ ${formatAmount(r.deductedKes)} costs`)
+                  : null,
+                r.waivedKes
+                  ? h('div', { class: 'muted' }, `+ ${formatAmount(r.waivedKes)} waived`)
+                  : null,
+              ),
+          },
           {
             label: C.colBalance,
             num: true,
             cell: (r) =>
-              r.closingKes < 0 ? `${formatKes(-r.closingKes)} credit` : formatKes(r.closingKes),
+              r.closingKes < 0
+                ? `${formatAmount(-r.closingKes)} credit`
+                : formatAmount(r.closingKes),
           },
         ],
       }),
@@ -138,26 +152,22 @@ export async function crewHomePage(crewId?: number): Promise<RenderResult> {
       dataTable({
         caption: C.receiptsCaption,
         hideCaption: true,
-        wide: true,
+        compact: true,
         empty: empty(C.noReceipts),
-        rows: v.remittances,
+        rows: v.remittances.slice(0, 5),
         columns: [
           {
             label: C.colReceipt,
             rowHeader: true,
-            cell: (r) => h('a', { href: `#/receipt/${r.id}` }, r.receiptNo),
-          },
-          { label: C.colAmount, num: true, cell: (r) => formatKes(r.amountKes) },
-          {
-            label: C.colHow,
             cell: (r) =>
               h(
                 'span',
                 null,
-                METHOD_LABEL[r.method] ?? r.method,
-                r.isTest ? [' ', status('info', C.testReceipt)] : null,
+                h('a', { href: `#/receipt/${r.id}` }, r.receiptNo),
+                r.isTest ? h('div', null, status('info', C.testReceipt)) : null,
               ),
           },
+          { label: C.colAmount, num: true, cell: (r) => formatAmount(r.amountKes) },
           {
             label: C.colCounted,
             cell: (r) =>
@@ -166,11 +176,10 @@ export async function crewHomePage(crewId?: number): Promise<RenderResult> {
                 null,
                 shortDay(r.creditDate),
                 r.afterCloseFor
-                  ? h('span', { class: 'muted' }, ` · ${C.lateNote(shortDay(r.afterCloseFor))}`)
+                  ? h('div', { class: 'muted' }, C.lateNote(shortDay(r.afterCloseFor)))
                   : null,
               ),
           },
-          { label: 'Received', cell: (r) => formatDateTime(r.receivedAt) },
         ],
       }),
     ),

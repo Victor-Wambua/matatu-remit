@@ -7,7 +7,7 @@ import { createCrewMember } from '../auth.ts';
 import type { Config } from '../config.ts';
 import { all, insert, run } from '../db/core.ts';
 import type { Db } from '../db/core.ts';
-import { crewTargetOn } from '../domain/calendar.ts';
+import { crewPosition, crewTargetOn } from '../domain/calendar.ts';
 import { closeDay } from '../domain/close.ts';
 import type { Actor, Ctx } from '../domain/context.ts';
 import { decideDeduction, submitDeduction, type DeductionKind } from '../domain/deductions.ts';
@@ -163,7 +163,7 @@ export async function seedDemo(db: Db, o: SeedOptions): Promise<SeedResult> {
     [grace, { full: 0.9, otherwise: [0.7, 0.95] }],
     [hassan, { full: 0.88, otherwise: [0.7, 0.95] }],
     [samuel, { full: 0.78, otherwise: [0.55, 0.85] }],
-    [david, { full: 0.2, otherwise: [0.55, 0.85] }],
+    [david, { full: 0.3, otherwise: [0.6, 0.9] }],
     [moses, { full: 1, otherwise: [1, 1] }],
   ]);
   let n = 0;
@@ -184,7 +184,8 @@ export async function seedDemo(db: Db, o: SeedOptions): Promise<SeedResult> {
     const target = crewTargetOn(db, crewId, date);
     const h = habits.get(crewId);
     if (target === 0 || !h) return 0;
-    const f = rand() < h.full ? 1 : h.otherwise[0] + rand() * (h.otherwise[1] - h.otherwise[0]);
+    if (rand() < h.full) return target;
+    const f = h.otherwise[0] + rand() * (h.otherwise[1] - h.otherwise[0]);
     return Math.max(50, Math.round((target * f) / 50) * 50);
   };
 
@@ -270,9 +271,9 @@ export async function seedDemo(db: Db, o: SeedOptions): Promise<SeedResult> {
         pay(as(crewId), crewId, amount - first, 'mpesa_prompt');
       } else pay(as(crewId), crewId, amount, 'mpesa_prompt');
     }
-    if (i === 14) {
+    if (i === 8 || i === 15) {
       at(d, 18);
-      pay(manager, david, 1500, 'cash');
+      pay(manager, david, 3000, 'cash');
     }
 
     if (i === 10) {
@@ -289,11 +290,13 @@ export async function seedDemo(db: Db, o: SeedOptions): Promise<SeedResult> {
     }
     if (i === 15) {
       at(d, 18, 30);
-      createWaiver(owner, {
-        crewId: david,
-        amountKes: 400,
-        reason: 'Goodwill after the puncture on Kenyatta Road',
-      });
+      const owed = crewPosition(db, david, d).owedKes;
+      if (owed >= 100)
+        createWaiver(owner, {
+          crewId: david,
+          amountKes: Math.min(400, owed),
+          reason: 'Goodwill after the puncture on Kenyatta Road',
+        });
     }
 
     at(d, 21);

@@ -130,6 +130,8 @@ export function dataTable<T>(opts: {
   empty?: Child;
   /** A table with many columns switches to stacked cards earlier (below 52rem of its own width instead of 36rem). */
   wide?: boolean;
+  /** Never stack into cards: for a table of three or four short columns that fits a phone as it is. */
+  compact?: boolean;
 }): HTMLElement {
   if (opts.rows.length === 0 && opts.empty) return h('div', null, opts.empty as Child);
   const head = h(
@@ -183,7 +185,8 @@ export function dataTable<T>(opts: {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     table.classList.toggle('is-cards', width < (opts.wide ? 52 : 36) * rem);
   };
-  if (typeof ResizeObserver === 'undefined') apply(window.innerWidth);
+  if (opts.compact) table.classList.remove('cards');
+  else if (typeof ResizeObserver === 'undefined') apply(window.innerWidth);
   else
     new ResizeObserver((entries) =>
       apply(entries[0]?.contentRect.width ?? window.innerWidth),

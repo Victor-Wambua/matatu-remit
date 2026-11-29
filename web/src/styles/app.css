@@ -989,7 +989,6 @@ th a {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 11rem;
 }
 .trend .bar {
   fill: var(--chart-paid);
