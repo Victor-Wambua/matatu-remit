@@ -28,11 +28,11 @@ const js = sized.filter((f) => f.name.endsWith('.js') && f.name !== 'sw.js');
 const css = sized.filter((f) => f.name.endsWith('.css'));
 const wasm = sized.filter((f) => f.name.endsWith('.wasm'));
 const html = sized.filter((f) => f.name === 'index.html');
-const firstLoad = [
+// The sign-in screen needs no database engine: the 337 KB SQLite WebAssembly is fetched when the visitor first touches the form.
+const signInLoad = [
   ...html,
   ...js,
   ...css,
-  ...wasm,
   ...sized.filter((f) => ['favicon.svg', 'manifest.webmanifest'].includes(f.name)),
 ];
 const bundle = {
@@ -41,8 +41,8 @@ const bundle = {
   cssGzip: sum(css, 'gzip'),
   wasmGzip: sum(wasm, 'gzip'),
   htmlGzip: sum(html, 'gzip'),
-  firstLoadGzip: sum(firstLoad, 'gzip'),
-  firstLoadWithoutWasmGzip: sum(firstLoad, 'gzip') - sum(wasm, 'gzip'),
+  signInFirstLoadGzip: sum(signInLoad, 'gzip'),
+  withEngineGzip: sum(signInLoad, 'gzip') + sum(wasm, 'gzip'),
 };
 
 // ---- timing ---------------------------------------------------------------------------------------
@@ -99,8 +99,15 @@ for (const [name, prof] of Object.entries(PROFILES)) {
   await page.goto(URL_BASE + '/', { waitUntil: 'commit' });
   await page.getByRole('heading', { name: 'Sign in' }).waitFor();
   const signInPainted = Date.now() - t0;
+  // First load: what the page fetched for the sign-in screen alone, before anyone touches it.
+  await page.waitForTimeout(2500);
+  const transferSignIn = await page.evaluate(() =>
+    performance.getEntriesByType('resource').reduce((s, r) => s + (r.encodedBodySize || 0), 0),
+  );
+  const tTouch = Date.now();
+  await page.getByLabel('Username').focus();
   await page.getByText('Ready.', { exact: true }).waitFor({ timeout: 120000 });
-  const demoReady = Date.now() - t0;
+  const demoReady = Date.now() - tTouch;
   const marks = await page.evaluate(() =>
     Object.fromEntries(
       performance.getEntriesByType('mark').map((m) => [m.name, Math.round(m.startTime)]),
@@ -136,12 +143,13 @@ for (const [name, prof] of Object.entries(PROFILES)) {
   }));
   results[name] = {
     signInPaintedMs: signInPainted,
-    demoReadyMs: demoReady,
+    engineReadyAfterFirstTouchMs: demoReady,
     signInToOverviewMs: signInToOverview,
     screenChangeMs: nav,
     vitals,
     marks,
-    transferBytesFirstLoad: transfer,
+    transferBytesSignInScreen: transferSignIn,
+    transferBytesWithEngine: transfer,
   };
   if (name === 'cpu4x-slow4g') {
     // offline: the service worker must already hold the app

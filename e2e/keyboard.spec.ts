@@ -1,10 +1,13 @@
-import { expect, openApp, PIN, signInAs, test } from './fixtures.ts';
+import { expect, openApp, openDetails, PIN, signInAs, test } from './fixtures.ts';
 import { goTo } from './views.ts';
 
 /** Keyboard-only walkthroughs: every step below uses Tab, Shift+Tab, Enter, Space or Escape. docs/UX-REVIEW.md quotes them. */
 
 test('the skip link is the first stop and moves focus to the content', async ({ page }) => {
   await openApp(page);
+  // not openApp: that touches the form, and the skip link must be the first stop of an untouched page
+  await page.goto('/');
+  await page.getByRole('heading', { name: 'Sign in' }).waitFor();
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await expect(skip).toBeFocused();
@@ -50,6 +53,7 @@ test('a dialog traps focus, Escape closes it and focus returns to what opened it
   page,
 }) => {
   await signInAs(page, 'owner');
+  await openDetails(page);
   const opener = page.getByRole('button', { name: 'Reset demo' });
   await opener.focus();
   await page.keyboard.press('Enter');

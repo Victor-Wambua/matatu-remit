@@ -19,7 +19,7 @@ export function signInPage(
   demo: Demo,
   onDone: () => void,
   reason: 'locked' | 'signed_out' | null,
-  ready: Promise<unknown>,
+  ready: () => Promise<unknown>,
 ): HTMLElement {
   const ids = { user: nextId('user'), pin: nextId('pin') };
   const user = h('input', {
@@ -44,8 +44,29 @@ export function signInPage(
   const userErr = h('p', { id: `${ids.user}-err`, class: 'field-error', hidden: true });
   const pinErr = h('p', { id: `${ids.pin}-err`, class: 'field-error', hidden: true });
   const summary = h('div', { 'aria-live': 'assertive' });
-  const status = h('p', { class: 'hint', role: 'status', id: 'boot-status' }, S.demo.preparing);
-  ready.then(() => (status.textContent = S.demo.ready)).catch(() => undefined);
+  // Announced to screen readers only; sighted visitors see the form, not a status line.
+  const status = h('p', { class: 'sr-only', role: 'status', id: 'boot-status' }, '');
+  let loading = false;
+  const load = (): Promise<unknown> => {
+    status.textContent = S.demo.preparing;
+    return ready().then(
+      () => {
+        status.textContent = S.demo.ready;
+      },
+      (e: unknown) => {
+        status.textContent = S.demo.engineFailed;
+        throw e;
+      },
+    );
+  };
+  // Touching the form is the first sign the visitor means to sign in: start fetching the engine then, so it is ready by the time the PIN is typed.
+  const startLoading = () => {
+    if (loading) return;
+    loading = true;
+    load().catch(() => {
+      loading = false;
+    });
+  };
   const submit = button(S.signin.submit, { kind: 'primary', type: 'submit', block: true });
 
   const setErr = (el: HTMLElement, input: HTMLElement, msg: string | null) => {
@@ -70,6 +91,7 @@ export function signInPage(
     ),
     submit,
   );
+  form.addEventListener('focusin', startLoading);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (submit.disabled) return;
@@ -93,7 +115,11 @@ export function signInPage(
     submit.disabled = true;
     submit.textContent = S.signin.working;
     try {
-      await ready;
+      try {
+        await load();
+      } catch {
+        throw new ApiError(0, 'engine', S.demo.engineFailed);
+      }
       await signIn(user.value.trim().toLowerCase(), pin.value);
       onDone();
     } catch (err) {

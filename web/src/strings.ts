@@ -66,6 +66,8 @@ export const S = {
   demo: {
     statement:
       'The fleet, the crews and the numbers are invented. The server code runs in this browser and the data stays in this browser. The owner and crew views are in one browser because this is a static demo. No real money moves.',
+    short: 'Invented data.',
+    detailsLabel: 'Details',
     tryTitle: 'Try this',
     steps: [
       'Sign in as the owner. Open Today and see which vehicles are short.',
@@ -81,6 +83,7 @@ export const S = {
       'This deletes everything you did in this browser and restores the starting fleet. It cannot be undone. Nothing outside your browser is touched.',
     notSaved: 'Your browser blocked storage, so changes will be lost when you close this page.',
     ready: 'Ready.',
+    engineFailed: 'The demo engine did not load. Check your connection, then try again.',
     preparing: 'Preparing the fleet in your browser…',
     version: 'A new version is ready. Reload to use it.',
     offline:
@@ -139,7 +142,7 @@ export const S = {
     colPaid: 'Paid',
     colCosts: 'Costs',
     colWaived: 'Waived',
-    colBalance: 'Balance after',
+    colBalance: 'Balance',
     colReceipt: 'Receipt',
     colAmount: 'Amount',
     colCounted: 'Counted for',
@@ -152,6 +155,10 @@ export const S = {
     title: 'Pay by M-Pesa',
     lead: 'You will get a prompt on the phone you enter. Nothing is marked paid until M-Pesa confirms it.',
     balance: 'You owe',
+    balanceBefore: (x: string) => `Before this payment you owed ${x}.`,
+    balanceAfter: (x: string) => `After this payment you owe ${x}.`,
+    balanceCredit: (x: string) => `After this payment you are ahead by ${x}.`,
+    balanceNone: 'After this payment you owe nothing.',
     amount: 'Amount',
     amountHint: (owed: string) => `Up to ${owed}, which is what you owe. A part payment is fine.`,
     full: 'All of it',
@@ -489,7 +496,7 @@ export const S = {
     daysCaption: (name: string) => `${name}: each day of the week`,
     colDay: 'Day',
     colKind: 'Kind of day',
-    colBalance: 'Balance after',
+    colBalance: 'Balance',
     notClosed: 'not closed',
     itemsCosts: 'Costs approved this week',
     itemsWaivers: 'Waivers this week',

@@ -39,15 +39,22 @@ const hadSession = (): boolean => {
 };
 
 async function main(): Promise<void> {
-  // The sign-in page is painted at once. The demo's database finishes starting behind it, and signing in waits for that.
-  const demoReady = startDemo();
-  demoReady.catch(() => undefined);
+  // The sign-in page is painted at once and is small. The database engine (SQLite as WebAssembly, 337 KB gzip) is fetched only
+  // when the visitor first touches the sign-in form, or at once when a session is being resumed. A failed start can be retried.
+  let started: Promise<Demo> | null = null;
+  const ensureDemo = (): Promise<Demo> => {
+    const p = (started ??= startDemo());
+    p.catch(() => {
+      if (started === p) started = null;
+    });
+    return p;
+  };
   let real: Demo | null = null;
   const demo: Demo = {
     persistence: () => real?.persistence() ?? 'saved',
     seededOn: '',
     pin: DEMO_PIN,
-    reset: async () => (await demoReady).reset(),
+    reset: async () => (await ensureDemo()).reset(),
   };
   let signedOutReason: 'locked' | 'signed_out' | null = null;
   let sessionLive = false;
@@ -65,7 +72,7 @@ async function main(): Promise<void> {
     shell.root.querySelector('.frame')?.classList.add('no-nav');
     shell.root.querySelector('.nav')?.replaceChildren();
     shell.root.querySelector('.who')?.replaceChildren();
-    shell.outlet.replaceChildren(signInPage(demo, () => void begin(), reason, demoReady));
+    shell.outlet.replaceChildren(signInPage(demo, () => void begin(), reason, ensureDemo));
     document.title = `${S.signin.title} · Matatu Remit`;
     // Not on the first paint: focus there would put the skip link behind the reader's starting point.
     if (moveFocus) (document.getElementById('page-title') as HTMLElement | null)?.focus();
@@ -81,6 +88,7 @@ async function main(): Promise<void> {
   });
 
   async function begin(): Promise<void> {
+    real ??= await ensureDemo();
     const me = await restore();
     if (!me) return showSignIn(signedOutReason);
     signedOutReason = null;
@@ -221,13 +229,16 @@ async function main(): Promise<void> {
     );
   }
 
-  real = await demoReady;
-  if (await restore()) {
-    boot?.remove();
-    await begin();
-  } else if (boot?.isConnected) {
-    boot.remove();
-    showSignIn(null, false);
+  if (hadSession()) {
+    // A session from before a reload: the engine is needed at once to restore it.
+    real = await ensureDemo();
+    if (await restore()) {
+      boot?.remove();
+      await begin();
+    } else if (boot?.isConnected) {
+      boot.remove();
+      showSignIn(null, false);
+    }
   }
 
   if ('serviceWorker' in navigator && import.meta.env.PROD) {

@@ -130,3 +130,60 @@ test('the phone navigation bar never covers the end of a page', async ({ page })
   ]);
   expect(footBox && navBox && footBox.y + footBox.height <= navBox.y + 1).toBe(true);
 });
+
+/** A figure or a table heading broken across two lines ("2,80" / "0", "TARGE" / "T") is a defect, at any width. */
+async function brokenTokens(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const walker = document.createTreeWalker(
+      document.querySelector('main') as Node,
+      NodeFilter.SHOW_TEXT,
+    );
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!el || getComputedStyle(el).visibility === 'hidden') continue;
+      // content of a closed disclosure is not laid out, so it has no lines to break
+      if (el.closest('details:not([open])') && !el.closest('summary')) continue;
+      const inCell = el.closest('td, th');
+      const text = n.textContent ?? '';
+      const re = inCell ? /[\p{L}\p{N},.]+/gu : /\d[\d,]*\d|\d/g; // every word in a table (a hyphen is a legitimate break); figures elsewhere
+      for (const m of text.matchAll(re)) {
+        const r = document.createRange();
+        r.setStart(n, m.index ?? 0);
+        r.setEnd(n, (m.index ?? 0) + m[0].length);
+        const rects = [...r.getClientRects()].filter((q) => q.width > 0);
+        // fragments on different lines have different tops; a token on one line has one top
+        if (new Set(rects.map((q) => Math.round(q.top))).size > 1)
+          out.push(
+            `${m[0]} in ${el.closest('table')?.querySelector('caption')?.textContent ?? el.tagName}`,
+          );
+      }
+    }
+    return out;
+  });
+}
+
+for (const width of [320, 390]) {
+  test(`no figure or table heading is broken across lines at ${width}px`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width, height: 780 });
+    await signInAs(page, 'david');
+    for (const v of ['/', '/costs', '/statement']) {
+      await goTo(page, v);
+      expect(await brokenTokens(page), `crew ${v} at ${width}px`).toEqual([]);
+    }
+    await goTo(page, '/statement');
+    await page
+      .getByRole('table', { name: /Settlement weeks/ })
+      .getByRole('link')
+      .first()
+      .click();
+    await expect(page.locator('main h1').first()).toBeVisible();
+    expect(await brokenTokens(page), `crew week statement at ${width}px`).toEqual([]);
+    await switchTo(page, 'owner');
+    for (const v of ['/', '/days', '/weeks', '/approvals?tab=costs', '/setup?tab=vehicles']) {
+      await goTo(page, v);
+      expect(await brokenTokens(page), `owner ${v} at ${width}px`).toEqual([]);
+    }
+  });
+}

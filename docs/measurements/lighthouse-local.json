@@ -1,20 +1,18 @@
 {
   "url": "http://localhost:4317/",
-  "measuredAt": "2026-11-29T09:50:34.354Z",
+  "measuredAt": "2026-11-29T15:16:32.461Z",
   "runs": [
     {
       "run": 1,
-      "performance": 99,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "lcpMs": 1506,
+      "lcpMs": 1507,
       "cls": 0,
-      "tbtMs": 144,
-      "transferBytes": 437694,
+      "tbtMs": 0,
+      "transferBytes": 100306,
       "auditsBelow90": [
-        "max-potential-fid (0.69)",
-        "valid-source-maps (0)",
         "unused-javascript (0)",
         "network-dependency-tree-insight (0)",
         "render-blocking-insight (0)"
@@ -26,12 +24,11 @@
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "lcpMs": 1529,
+      "lcpMs": 1504,
       "cls": 0,
-      "tbtMs": 38,
-      "transferBytes": 437694,
+      "tbtMs": 0,
+      "transferBytes": 100306,
       "auditsBelow90": [
-        "valid-source-maps (0)",
         "unused-javascript (0)",
         "network-dependency-tree-insight (0)",
         "render-blocking-insight (0)"
@@ -43,13 +40,12 @@
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "lcpMs": 1504,
+      "lcpMs": 752,
       "cls": 0,
-      "tbtMs": 30,
-      "transferBytes": 437694,
+      "tbtMs": 0,
+      "transferBytes": 100306,
       "auditsBelow90": [
-        "valid-source-maps (0)",
-        "unused-javascript (0)",
+        "unused-javascript (0.5)",
         "network-dependency-tree-insight (0)",
         "render-blocking-insight (0)"
       ]

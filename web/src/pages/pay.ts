@@ -23,6 +23,9 @@ export async function payPage(): Promise<RenderResult> {
   ]);
   const owed = home.position.owedKes;
   const stage = h('div', { class: 'stack', 'aria-live': 'polite' });
+  // "You owe" is true only before a payment: once one is in flight it says so, and after a success it shows the new balance.
+  const balanceLine = h('strong', null, `${P.balance} ${formatKes(owed)}`);
+  let balanceRefreshed = false;
   const keys = new Map<string, string>();
   const root = h('div', { class: 'stack-l' });
 
@@ -40,6 +43,7 @@ export async function payPage(): Promise<RenderResult> {
   // ---- progress -------------------------------------------------------------------------------------
   function showProgress(first: PayRequestView): void {
     let view = first;
+    balanceLine.textContent = P.balanceBefore(formatKes(owed));
     let attempt = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const panel = h('div', { class: 'progress', role: 'group', 'aria-label': 'Payment progress' });
@@ -127,6 +131,21 @@ export async function payPage(): Promise<RenderResult> {
         review ? h('a', { class: 'btn', href: '#/' }, P.back) : null,
       );
       announce(title);
+      if ((done || recorded) && !view.isTest && !balanceRefreshed) {
+        balanceRefreshed = true;
+        void api
+          .get<CrewHomeView>('/api/me/home')
+          .then((h2) => {
+            const now = h2.position.owedKes;
+            balanceLine.textContent =
+              now > 0
+                ? P.balanceAfter(formatKes(now))
+                : now < 0
+                  ? P.balanceCredit(formatKes(-now))
+                  : P.balanceNone;
+          })
+          .catch(() => undefined);
+      }
     };
     const settled = () =>
       ['succeeded', 'failed', 'cancelled', 'timed_out', 'needs_review', 'creating'].includes(
@@ -378,7 +397,7 @@ export async function payPage(): Promise<RenderResult> {
   const resumable = existing.find((r) => r.status === 'pending' || r.status === 'creating');
   append(root, [
     pageHead(P.title, P.lead, h('a', { class: 'btn', href: '#/' }, P.back)),
-    h('p', null, h('strong', null, `${P.balance} ${formatKes(owed)}`)),
+    h('p', null, balanceLine),
     !navigator.onLine ? notice('warn', null, P.offline) : null,
     resumable ? notice('info', null, P.resumed) : null,
     stage,

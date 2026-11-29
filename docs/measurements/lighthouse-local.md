@@ -4,6 +4,6 @@ http://localhost:4317/, three runs. Lighthouse's own mobile profile (simulated S
 
 | Run | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT | Transfer |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 99 | 100 | 100 | 100 | 1.5 s | 0 | 140 ms | 427 KiB |
-| 2 | 100 | 100 | 100 | 100 | 1.5 s | 0 | 40 ms | 427 KiB |
-| 3 | 100 | 100 | 100 | 100 | 1.5 s | 0 | 30 ms | 427 KiB |
+| 1 | 100 | 100 | 100 | 100 | 1.5 s | 0 | 0 ms | 98 KiB |
+| 2 | 100 | 100 | 100 | 100 | 1.5 s | 0 | 0 ms | 98 KiB |
+| 3 | 100 | 100 | 100 | 100 | 0.8 s | 0 | 0 ms | 98 KiB |

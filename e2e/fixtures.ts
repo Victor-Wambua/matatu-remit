@@ -34,9 +34,17 @@ export const test = base.extend<{ hosts: Set<string>; errors: string[] }>({
 
 export { expect };
 
+/** Open the page and touch the sign-in form, which is what starts fetching the database engine; wait until it is ready. */
 export async function openApp(page: Page): Promise<void> {
   await page.goto('/');
+  await page.getByLabel('Username').focus();
   await page.getByText('Ready.', { exact: true }).waitFor();
+}
+
+/** Open the Details disclosure in the demo banner (Try this, Reset demo, Source). */
+export async function openDetails(page: Page): Promise<void> {
+  const toggle = page.getByRole('button', { name: 'Details' });
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
 }
 
 export async function signInAs(page: Page, username: string): Promise<void> {

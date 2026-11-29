@@ -138,7 +138,12 @@ export async function crewHomePage(crewId?: number): Promise<RenderResult> {
             num: true,
             cell: (r) =>
               r.closingKes < 0
-                ? `${formatAmount(-r.closingKes)} credit`
+                ? h(
+                    'span',
+                    null,
+                    formatAmount(-r.closingKes),
+                    h('div', { class: 'muted' }, 'credit'),
+                  )
                 : formatAmount(r.closingKes),
           },
         ],

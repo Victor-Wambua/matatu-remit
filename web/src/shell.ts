@@ -68,53 +68,55 @@ export function buildShell(demo: Demo, onSignedOut: () => void): Shell {
   const who = h('div', { class: 'who' });
   const frame = h('div', { class: 'frame' }, nav, outlet);
 
-  const tryPanel = h(
+  // One line on a phone: a short statement and a Details button. The full text, the guided path, Reset demo and the source link are inside.
+  const details = h(
     'div',
-    { id: 'try-panel', class: 'try-panel', hidden: true },
-    h('ol', null, ...S.demo.steps.map((s) => h('li', null, s))),
+    { id: 'demo-details', class: 'try-panel', hidden: true },
+    h('p', null, S.demo.statement),
+    h('p', null, h('strong', null, S.demo.tryTitle)),
+    h('ol', null, ...S.demo.steps.map((step) => h('li', null, step))),
+    h(
+      'div',
+      { class: 'cluster' },
+      button(S.demo.reset, {
+        small: true,
+        onclick: () =>
+          confirmDialog(
+            S.demo.resetConfirmTitle,
+            [h('p', null, S.demo.resetConfirmBody)],
+            S.demo.reset,
+            () => demo.reset(),
+            true,
+          ),
+      }),
+      h('a', { href: 'https://github.com/Victor-Wambua/matatu-remit' }, S.footer.source),
+    ),
   );
-  const tryToggle = h(
+  const toggle = h(
     'button',
     {
       type: 'button',
       class: 'btn btn--small',
       'aria-expanded': 'false',
-      'aria-controls': 'try-panel',
+      'aria-controls': 'demo-details',
       onclick: () => {
-        const open = tryToggle.getAttribute('aria-expanded') !== 'true';
-        tryToggle.setAttribute('aria-expanded', String(open));
-        tryPanel.hidden = !open;
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(open));
+        details.hidden = !open;
       },
     },
-    S.demo.tryTitle,
+    S.demo.detailsLabel,
   );
-
   const demoBar = h(
     'aside',
     { class: 'demo-bar no-print', 'aria-label': 'About this demo' },
     h(
       'div',
-      { class: 'cluster' },
-      h('p', null, h('strong', null, 'Demo. '), S.demo.statement),
-      h(
-        'div',
-        { class: 'cluster' },
-        tryToggle,
-        button(S.demo.reset, {
-          small: true,
-          onclick: () =>
-            confirmDialog(
-              S.demo.resetConfirmTitle,
-              [h('p', null, S.demo.resetConfirmBody)],
-              S.demo.reset,
-              () => demo.reset(),
-              true,
-            ),
-        }),
-        h('a', { href: 'https://github.com/Victor-Wambua/matatu-remit' }, S.footer.source),
-      ),
+      { class: 'demo-line' },
+      h('p', null, h('strong', null, 'Demo. '), S.demo.short),
+      toggle,
     ),
-    tryPanel,
+    details,
   );
 
   const top = h(

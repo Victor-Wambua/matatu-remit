@@ -1,4 +1,4 @@
-import { expect, openApp, signInAs, switchTo, test } from './fixtures.ts';
+import { expect, openApp, openDetails, signInAs, switchTo, test } from './fixtures.ts';
 
 /** The guided path of the demo, end to end, in the real page with the real server code. */
 
@@ -167,8 +167,10 @@ test('Reset demo restores the starting fleet', async ({ page }) => {
   await page.getByLabel('What for').fill('Parking and a small repair');
   await page.getByRole('button', { name: 'Send for approval' }).click();
   await expect(page.getByRole('table', { name: /Costs you have recorded/ })).toContainText('900');
+  await openDetails(page);
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Reset demo' }).click();
+  await page.getByLabel('Username').focus();
   await page.getByText('Ready.', { exact: true }).waitFor();
   await page.getByLabel('Username').fill('david');
   await page.getByLabel('PIN').fill('135790');
@@ -202,4 +204,41 @@ test('a wrong PIN is refused in plain words and keeps what was typed', async ({ 
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('That username and PIN do not match.')).toBeVisible();
   await expect(page.getByLabel('Username')).toHaveValue('owner');
+});
+
+test('the demo banner is one short line on a phone, with the full text, the guided path, Reset and Source under Details', async ({
+  page,
+}) => {
+  await openApp(page);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 780 });
+    const height = (await page.locator('.demo-bar').boundingBox())?.height ?? 999;
+    expect(height, `banner height at ${width}px`).toBeLessThanOrEqual(60);
+  }
+  await expect(page.getByRole('button', { name: 'Reset demo' })).toBeHidden();
+  await openDetails(page);
+  await expect(page.getByText('The owner and crew views are in one browser')).toBeVisible();
+  await expect(page.getByText('Try this')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reset demo' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Source' }).first()).toBeVisible();
+});
+
+test('the sign-in page shows no status line; the engine is announced to screen readers only', async ({
+  page,
+}) => {
+  await openApp(page);
+  await expect(page.locator('#boot-status')).toHaveClass(/sr-only/);
+  await expect(page.locator('#boot-status')).toHaveText('Ready.');
+});
+
+test('the database engine is not fetched until the sign-in form is touched', async ({ page }) => {
+  const wasm: string[] = [];
+  page.on('request', (r) => r.url().endsWith('.wasm') && wasm.push(r.url()));
+  await page.goto('/');
+  await page.getByRole('heading', { name: 'Sign in' }).waitFor();
+  await page.waitForTimeout(1500);
+  expect(wasm).toEqual([]);
+  await page.getByLabel('Username').focus();
+  await page.getByText('Ready.', { exact: true }).waitFor();
+  expect(wasm.length).toBe(1);
 });

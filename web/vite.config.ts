@@ -51,8 +51,9 @@ function offlineCache(): Plugin {
         './manifest.webmanifest',
         './icon-192.png',
         './icon-512.png',
+        // The 337 KB SQLite engine is not fetched on install, so the first visit stays small; it is cached the first time it is used.
         ...Object.keys(bundle)
-          .filter((f) => !f.endsWith('.map'))
+          .filter((f) => !f.endsWith('.map') && !f.endsWith('.wasm'))
           .map((f) => `./${f}`),
       ].sort();
       const hash = createHash('sha256');
@@ -80,7 +81,18 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(caches.match(new URL('./', self.registration.scope).toString(), { ignoreVary: true }).then((hit) => hit || fetch(req)));
     return;
   }
-  event.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req)));
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res.ok && req.url.endsWith('.wasm')) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      });
+    }),
+  );
 });
 `;
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });

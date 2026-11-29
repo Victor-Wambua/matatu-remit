@@ -11,7 +11,7 @@
   background: var(--surface-2);
   border-bottom: var(--rule-w) solid var(--rule);
   font-size: var(--step--1);
-  padding: var(--s2) var(--gutter);
+  padding: var(--s1) var(--gutter);
 }
 .demo-bar p {
   max-width: none;
@@ -928,8 +928,15 @@ main:focus,
   font-weight: 400;
   margin-top: var(--s1);
 }
-.demo-bar .cluster > p {
-  flex: 1 1 14rem;
+.demo-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+}
+.demo-line p {
+  flex: 1 1 auto;
   min-width: 0;
 }
 .who .btn {
@@ -969,12 +976,18 @@ th {
 /* A table of a few short columns is never turned into cards; it wraps instead of scrolling. */
 table.compact th,
 table.compact td {
-  padding-inline: var(--s2);
+  padding-inline: var(--s1);
+  overflow-wrap: normal;
+  word-break: normal;
 }
-table.compact thead th,
+/* A figure is never broken across lines: words may wrap between words, numbers stay whole. */
+table.compact thead th {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
 table.compact td.num,
 table.compact th.num {
-  white-space: normal;
+  white-space: nowrap;
 }
 .mono {
   overflow-wrap: anywhere;
