@@ -1,0 +1,63 @@
+{
+  "url": "https://victor-wambua.github.io/matatu-remit/",
+  "measuredAt": "2026-11-29T09:56:04.024Z",
+  "runs": [
+    {
+      "run": 1,
+      "performance": 98,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1209,
+      "cls": 0,
+      "tbtMs": 171,
+      "transferBytes": 440582,
+      "auditsBelow90": [
+        "max-potential-fid (0.59)",
+        "valid-source-maps (0)",
+        "unused-javascript (0)",
+        "cache-insight (0)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0.5)"
+      ]
+    },
+    {
+      "run": 2,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1262,
+      "cls": 0,
+      "tbtMs": 17,
+      "transferBytes": 440149,
+      "auditsBelow90": [
+        "mainthread-work-breakdown (0.5)",
+        "bootup-time (0)",
+        "valid-source-maps (0)",
+        "unused-javascript (0)",
+        "cache-insight (0)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0.5)"
+      ]
+    },
+    {
+      "run": 3,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1262,
+      "cls": 0,
+      "tbtMs": 22,
+      "transferBytes": 440139,
+      "auditsBelow90": [
+        "valid-source-maps (0)",
+        "unused-javascript (0)",
+        "cache-insight (0)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0.5)"
+      ]
+    }
+  ]
+}

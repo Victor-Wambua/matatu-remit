@@ -22,7 +22,20 @@ for (const f of files) {
       problems.push(`${f}: broken relative link ${target}`);
   }
 }
-console.log(`${checked} relative links checked in ${files.length} Markdown files`);
+// Source paths named in backticks (a test, a script, a module) must exist, so the documents cannot point at a file that is not there.
+let named = 0;
+for (const f of files) {
+  const text = readFileSync(f, 'utf8');
+  for (const m of text.matchAll(
+    /`((?:tests|e2e|scripts|server|shared|web)\/[\w./-]+\.(?:ts|mjs|css|json))`/g,
+  )) {
+    named += 1;
+    if (!existsSync(m[1])) problems.push(`${f}: names ${m[1]}, which does not exist`);
+  }
+}
+console.log(
+  `${checked} relative links and ${named} named source files checked in ${files.length} Markdown files`,
+);
 
 if (process.argv.includes('--online')) {
   const URLS = [

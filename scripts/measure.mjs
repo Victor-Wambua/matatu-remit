@@ -173,7 +173,12 @@ mkdirSync(new globalThis.URL('../docs/measurements', import.meta.url).pathname, 
   recursive: true,
 });
 writeFileSync(
-  new globalThis.URL('../docs/measurements/performance.json', import.meta.url).pathname,
+  new globalThis.URL(
+    process.env.BASE_URL
+      ? '../docs/measurements/performance-live.json'
+      : '../docs/measurements/performance.json',
+    import.meta.url,
+  ).pathname,
   JSON.stringify(out, null, 2),
 );
 console.log(JSON.stringify(out, null, 2));
