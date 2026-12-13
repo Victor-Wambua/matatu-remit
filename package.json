@@ -55,7 +55,7 @@
     "api-doc": "node --import tsx scripts/api-doc.ts"
   },
   "dependencies": {
-    "hono": "^4.13.23",
+    "hono": "^5.0.0",
     "sql.js": "^1.17.0"
   },
   "devDependencies": {
